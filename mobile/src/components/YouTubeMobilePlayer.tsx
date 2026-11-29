@@ -3,11 +3,15 @@ import {
   ActivityIndicator,
   Image,
   Linking,
+  Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -38,74 +42,146 @@ interface Props {
 }
 
 export function YouTubeMobilePlayer({ videoId, title, thumbnailUrl }: Props) {
-  const [playing, setPlaying] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
   const [loading, setLoading] = useState(true);
-  const poster = thumbnailUrl || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-  const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+  const { width, height } = useWindowDimensions();
+  const isLandscape = width > height;
 
-  if (playing) {
-    return (
-      <View style={styles.container}>
-        <WebView
-          source={{
-            uri: embedUrl,
-            headers: { Referer: "https://tenups.vercel.app" },
-          }}
-          style={styles.webview}
-          allowsFullscreenVideo
-          allowsInlineMediaPlayback
-          mediaPlaybackRequiresUserAction={false}
-          javaScriptEnabled
-          domStorageEnabled
-          onLoadEnd={() => setLoading(false)}
-        />
-        {loading && (
-          <View style={styles.loadingOverlay} pointerEvents="none">
-            <ActivityIndicator color="#EF4444" size="large" />
-          </View>
-        )}
-      </View>
-    );
-  }
+  const poster = thumbnailUrl || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0&modestbranding=1&fs=1`;
+
+  // Explicit pixel dimensions avoid Android WebView 0-height GPU texture bugs.
+  const playerWidth = width;
+  const playerHeight = isLandscape
+    ? Math.max(220, height - 64)
+    : Math.round(width * (9 / 16));
+
+  const openPlayer = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setLoading(true);
+    setModalVisible(true);
+  };
+
+  const closePlayer = () => {
+    setModalVisible(false);
+    setLoading(true);
+  };
 
   return (
-    <Pressable
-      onPress={() => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        setPlaying(true);
-      }}
-      accessibilityLabel={`Play YouTube video: ${title}`}
-      style={styles.container}
-    >
-      <Image source={{ uri: poster }} style={styles.poster} resizeMode="cover" />
-      <View style={styles.scrim} />
-
-      <View style={styles.topBadge}>
-        <Ionicons name="logo-youtube" size={14} color="#EF4444" />
-        <Text style={styles.topBadgeText}>Tap to Play</Text>
-      </View>
-
+    <>
       <Pressable
-        onPress={(e) => {
-          e.stopPropagation();
-          Linking.openURL(`https://www.youtube.com/watch?v=${videoId}`);
-        }}
-        style={styles.externalPill}
+        onPress={openPlayer}
+        accessibilityLabel={`Play YouTube video: ${title}`}
+        style={styles.posterCard}
       >
-        <Ionicons name="open-outline" size={13} color="#FFF" />
+        <Image source={{ uri: poster }} style={styles.poster} resizeMode="cover" />
+        <View style={styles.scrim} />
+
+        <View style={styles.topBadge}>
+          <Ionicons name="logo-youtube" size={14} color="#EF4444" />
+          <Text style={styles.topBadgeText}>Tap to Watch</Text>
+        </View>
+
+        <Pressable
+          onPress={(e) => {
+            e.stopPropagation();
+            Linking.openURL(watchUrl);
+          }}
+          style={styles.externalPill}
+        >
+          <Ionicons name="open-outline" size={13} color="#FFF" />
+        </Pressable>
+
+        <View style={styles.playButtonOuter}>
+          <View style={styles.playButtonInner}>
+            <Ionicons name="play" size={28} color="#FFF" style={{ marginLeft: 3 }} />
+          </View>
+        </View>
       </Pressable>
 
-      <View style={styles.playButtonOuter}>
-        <View style={styles.playButtonInner}>
-          <Ionicons name="play" size={28} color="#FFF" style={{ marginLeft: 3 }} />
-        </View>
-      </View>
-    </Pressable>
+      {/*
+        Dedicated hardware-accelerated Modal avoids Android's black-video bug
+        caused by rendering a WebView video surface inside BlurView / overflow:hidden / ScrollView.
+      */}
+      <Modal
+        visible={modalVisible}
+        animationType="fade"
+        presentationStyle="fullScreen"
+        hardwareAccelerated
+        supportedOrientations={["portrait", "landscape"]}
+        onRequestClose={closePlayer}
+      >
+        <SafeAreaView style={styles.modalSafe} edges={["top", "bottom"]}>
+          <View style={styles.modalHeader}>
+            <Pressable onPress={closePlayer} style={styles.closeBtn}>
+              <Ionicons name="close" size={22} color="#FFF" />
+              <Text style={styles.closeBtnText}>Close</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => Linking.openURL(watchUrl)}
+              style={styles.ytAppBtn}
+            >
+              <Ionicons name="logo-youtube" size={16} color="#EF4444" />
+              <Text style={styles.ytAppBtnText}>Open in YouTube</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.stage}>
+            <View
+              style={{
+                width: playerWidth,
+                height: playerHeight,
+                backgroundColor: "#000",
+              }}
+            >
+              {modalVisible && (
+                <WebView
+                  source={{
+                    uri: embedUrl,
+                    headers: { Referer: "https://tenups.vercel.app" },
+                  }}
+                  style={[
+                    styles.webview,
+                    Platform.OS === "android" && { opacity: 0.99 },
+                  ]}
+                  androidLayerType="hardware"
+                  renderToHardwareTextureAndroid
+                  allowsFullscreenVideo
+                  allowsInlineMediaPlayback
+                  mediaPlaybackRequiresUserAction={false}
+                  javaScriptEnabled
+                  domStorageEnabled
+                  thirdPartyCookiesEnabled
+                  mixedContentMode="always"
+                  setSupportMultipleWindows={false}
+                  onLoadEnd={() => setLoading(false)}
+                />
+              )}
+              {loading && (
+                <View style={styles.loadingOverlay} pointerEvents="none">
+                  <ActivityIndicator color="#EF4444" size="large" />
+                </View>
+              )}
+            </View>
+
+            {!isLandscape && (
+              <View style={styles.captionBox}>
+                <Text style={styles.captionBadge}>PLAYING ON TENUPS</Text>
+                <Text style={styles.captionTitle} numberOfLines={3}>
+                  {title}
+                </Text>
+              </View>
+            )}
+          </View>
+        </SafeAreaView>
+      </Modal>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  posterCard: {
     width: "100%",
     aspectRatio: 16 / 9,
     backgroundColor: "#000",
@@ -122,17 +198,6 @@ const styles = StyleSheet.create({
   scrim: {
     ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(15, 23, 42, 0.28)",
-  },
-  webview: {
-    width: "100%",
-    height: "100%",
-    backgroundColor: "#000",
-  },
-  loadingOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(0,0,0,0.45)",
-    justifyContent: "center",
-    alignItems: "center",
   },
   topBadge: {
     position: "absolute",
@@ -184,5 +249,77 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(239, 68, 68, 0.92)",
     alignItems: "center",
     justifyContent: "center",
+  },
+  modalSafe: {
+    flex: 1,
+    backgroundColor: "#060B16",
+  },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  closeBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "rgba(255,255,255,0.14)",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 99,
+  },
+  closeBtnText: {
+    color: "#FFF",
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  ytAppBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 99,
+  },
+  ytAppBtnText: {
+    color: "#FFF",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  stage: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  webview: {
+    flex: 1,
+    backgroundColor: "#000",
+  },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  captionBox: {
+    width: "100%",
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    gap: 6,
+  },
+  captionBadge: {
+    color: "#F97316",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 1.2,
+  },
+  captionTitle: {
+    color: "#F8FAFC",
+    fontSize: 18,
+    fontWeight: "800",
+    lineHeight: 24,
   },
 });
