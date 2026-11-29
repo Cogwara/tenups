@@ -1,0 +1,36 @@
+databases:
+  - name: tenups-db
+    databaseName: tenups
+    user: tenups
+    plan: free
+
+services:
+  - type: web
+    name: tenups-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py bootstrap_tenups
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /api/v1/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: DJANGO_ENV
+        value: production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://tenups.vercel.app"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://tenups.vercel.app,https://*.onrender.com"
+      - key: SITE_URL
+        value: "https://tenups.vercel.app"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tenups-db
+          property: connectionString
