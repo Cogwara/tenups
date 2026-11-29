@@ -36,7 +36,11 @@ from apps.analytics.views import (
     HealthCheckView,
 )
 from apps.content.feeds import LatestArticlesFeed
-from apps.content.ingest_views import AdminLiveSourcesView, AdminPullLiveDataView
+from apps.content.ingest_views import (
+    AdminLiveSourcesView,
+    AdminPullLiveDataView,
+    CronPullLiveDataView,
+)
 from apps.content.views import (
     AdminArticleApproveView,
     AdminArticleDetailView,
@@ -98,9 +102,10 @@ from apps.monetisation.views import (
 )
 
 api_v1_patterns = [
-    # Health & RSS
+    # Health, RSS & Automated 30-Min Ingestion Cron
     path("health/", HealthCheckView.as_view(), name="health-check"),
     path("rss/", LatestArticlesFeed(), name="rss-feed"),
+    path("cron/pull-live/", CronPullLiveDataView.as_view(), name="cron-pull-live"),
 
     # Authentication (JWT with rotation + blacklist)
     path("auth/register/", RegisterView.as_view(), name="auth-register"),

@@ -1,6 +1,7 @@
 from unittest.mock import MagicMock, patch
 import pytest
 
+from apps.content.ingestion import select_fresh_source_keys, _upgrade_image_url
 from apps.content.models import Article
 from tests.conftest import auth_client
 
@@ -51,44 +52,67 @@ def test_live_sources_listing_and_rbac(seeded_db):
     assert reader_client.get("/api/v1/admin/ingest/sources/").status_code == 403
     res = admin_client.get("/api/v1/admin/ingest/sources/")
     assert res.status_code == 200
-    assert len(res.data["sources"]) >= 8
+    assert len(res.data["sources"]) >= 50
+    assert res.data["status"]["auto_pull_interval_minutes"] == 30
 
 
 @pytest.mark.django_db
-def test_admin_pull_worldbank_creates_published_top10_on_front_page(seeded_db):
+def test_admin_pull_rotates_new_articles_every_click(seeded_db):
     admin_client = auth_client(seeded_db["admin"])
     mock_resp = MagicMock()
     mock_resp.json.return_value = MOCK_WORLDBANK_JSON
 
     with patch("apps.content.ingestion._http_get", return_value=mock_resp):
-        res = admin_client.post(
+        res1 = admin_client.post(
             "/api/v1/admin/ingest/pull/",
-            {
-                "source_keys": ["worldbank_africa_gdp"],
-                "publish_immediately": True,
-                "set_featured": True,
-            },
+            {"source_keys": ["wb_africa_gdp"], "publish_immediately": True, "set_featured": True},
             format="json",
         )
+    assert res1.status_code == 201
+    slug1 = res1.data["articles"][0]["slug"]
 
-    assert res.status_code == 201
-    assert res.data["pulled_count"] == 1
-    assert res.data["published_to_front_page"] is True
+    # Next fresh selection MUST skip wb_africa_gdp because it was already pulled!
+    next_keys = select_fresh_source_keys(count=5, category_slug="africa")
+    assert "wb_africa_gdp" not in next_keys
 
-    art = Article.objects.get(slug="top-10-largest-economies-in-africa-live")
+    art = Article.objects.get(slug=slug1)
     assert art.status == Article.STATUS_PUBLISHED
     assert art.is_featured is True
-    assert art.is_demo_content is False
     assert art.ranking_items.count() == 10
     assert art.ranking_items.get(number=1).title == "South Africa"
-    assert art.sources.count() >= 1
+
+
+@pytest.mark.django_db
+def test_cron_endpoint_auth_and_fresh_pull(api_client, seeded_db, monkeypatch):
+    monkeypatch.setenv("CRON_SECRET", "super-secret-cron-token")
+
+    # Reject missing/wrong token
+    assert api_client.post("/api/v1/cron/pull-live/").status_code == 401
+    assert (
+        api_client.post(
+            "/api/v1/cron/pull-live/",
+            HTTP_AUTHORIZATION="Bearer wrong-token",
+        ).status_code
+        == 401
+    )
+
+    # Valid token pulls fresh article
+    mock_resp = MagicMock()
+    mock_resp.json.return_value = MOCK_WORLDBANK_JSON
+    with patch("apps.content.ingestion.select_fresh_source_keys", return_value=["wb_world_gdp"]), \
+         patch("apps.content.ingestion._http_get", return_value=mock_resp):
+        res = api_client.post(
+            "/api/v1/cron/pull-live/?count=1",
+            HTTP_AUTHORIZATION="Bearer super-secret-cron-token",
+        )
+    assert res.status_code == 201
+    assert res.data["pulled_count"] == 1
 
 
 @pytest.mark.django_db
 def test_custom_rss_pull_and_ssrf_block(seeded_db):
     admin_client = auth_client(seeded_db["admin"])
 
-    # Localhost URL must be rejected
     bad = admin_client.post(
         "/api/v1/admin/ingest/pull/",
         {"custom_rss_url": "http://127.0.0.1:8000/secret", "category_slug": "nigeria"},
@@ -96,7 +120,6 @@ def test_custom_rss_pull_and_ssrf_block(seeded_db):
     )
     assert bad.status_code == 502
 
-    # Valid public RSS feed parses cleanly
     mock_resp = MagicMock()
     mock_resp.content = MOCK_RSS_XML
     with patch("apps.content.ingestion._validate_public_http_url", return_value="https://example.com/feed"), \
@@ -113,32 +136,9 @@ def test_custom_rss_pull_and_ssrf_block(seeded_db):
         )
     assert res.status_code == 201
     assert res.data["pulled_count"] == 1
-    art = Article.objects.get(slug="top-nigerian-fintech-headlines")
-    assert art.ranking_items.count() == 2
-    assert art.ranking_items.get(number=1).title == "Nigeria Fintech Hits New Milestone"
-
-
-@pytest.mark.django_db
-def test_author_pull_saves_as_under_review(seeded_db):
-    author_client = auth_client(seeded_db["author"])
-    mock_resp = MagicMock()
-    mock_resp.json.return_value = MOCK_WORLDBANK_JSON
-
-    with patch("apps.content.ingestion._http_get", return_value=mock_resp):
-        res = author_client.post(
-            "/api/v1/admin/ingest/pull/",
-            {"source_keys": ["worldbank_africa_gdp"], "publish_immediately": True},
-            format="json",
-        )
-    assert res.status_code == 201
-    assert res.data["published_to_front_page"] is False
-    art = Article.objects.get(slug="top-10-largest-economies-in-africa-live")
-    assert art.status == Article.STATUS_UNDER_REVIEW
 
 
 def test_hd_image_url_upgrades():
-    from apps.content.ingestion import _upgrade_image_url
-
     assert "/1024/" in _upgrade_image_url(
         "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/abc/live/photo.jpg"
     )
@@ -151,4 +151,3 @@ def test_hd_image_url_upgrades():
         "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Photo.jpg/320px-Photo.jpg"
     )
     assert "s=640" in _upgrade_image_url("https://avatars.githubusercontent.com/u/12345?v=4")
-

@@ -1,18 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
+  Clock,
   CloudDownload,
   ExternalLink,
   Globe,
   Loader2,
+  RefreshCw,
   Rss,
   Search,
   Sparkles,
 } from "lucide-react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, formatDate } from "@/lib/api";
 import type { ArticleSummary, Category } from "@/types/tenups";
 
 interface LiveSource {
@@ -22,7 +24,19 @@ interface LiveSource {
   category_slug: string;
   description: string;
   source_url: string;
-  default_featured: boolean;
+  kind: string;
+  already_pulled: boolean;
+  rolling_live: boolean;
+}
+
+interface IngestionStatus {
+  total_catalog_sources: number;
+  unseen_fresh_sources: number;
+  total_published_articles: number;
+  auto_pull_interval_minutes: number;
+  last_pull_at: string | null;
+  last_pull_summary: string | null;
+  last_pull_type: string | null;
 }
 
 interface Props {
@@ -33,8 +47,12 @@ interface Props {
 
 export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
   const [sources, setSources] = useState<LiveSource[]>([]);
+  const [statusInfo, setStatusInfo] = useState<IngestionStatus | null>(null);
   const [publishImmediately, setPublishImmediately] = useState(true);
   const [setFeatured, setSetFeatured] = useState(true);
+  const [batchCount, setBatchCount] = useState(3);
+  const [filterCategory, setFilterCategory] = useState("");
+  const [catalogFilter, setCatalogFilter] = useState("");
   const [pullingKey, setPullingKey] = useState<string | null>(null);
   const [pulledArticles, setPulledArticles] = useState<ArticleSummary[]>([]);
   const [errors, setErrors] = useState<{ source: string; error: string }[]>([]);
@@ -46,11 +64,22 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
   const [customTitle, setCustomTitle] = useState("");
   const [customCategory, setCustomCategory] = useState("nigeria");
 
-  useEffect(() => {
-    apiFetch<{ sources: LiveSource[] }>("/admin/ingest/sources/", { token })
-      .then((res) => setSources(res.sources || []))
-      .catch(() => {});
+  const loadSources = useCallback(async () => {
+    try {
+      const res = await apiFetch<{
+        status: IngestionStatus;
+        sources: LiveSource[];
+      }>("/admin/ingest/sources/", { token });
+      setSources(res.sources || []);
+      setStatusInfo(res.status || null);
+    } catch {
+      // ignore
+    }
   }, [token]);
+
+  useEffect(() => {
+    loadSources();
+  }, [loadSources]);
 
   const runPull = async (body: Record<string, unknown>, keyLabel: string) => {
     setPullingKey(keyLabel);
@@ -59,6 +88,7 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
       const res = await apiFetch<{
         pulled_count: number;
         published_to_front_page: boolean;
+        status?: IngestionStatus;
         articles: ArticleSummary[];
         errors: { source: string; error: string }[];
       }>("/admin/ingest/pull/", {
@@ -72,6 +102,8 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
       });
       setPulledArticles(res.articles || []);
       setErrors(res.errors || []);
+      if (res.status) setStatusInfo(res.status);
+      loadSources();
       if (res.articles?.length) {
         onPulled(res.articles);
       }
@@ -87,95 +119,133 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
     }
   };
 
+  const visibleSources = sources.filter(
+    (s) => !catalogFilter || s.category_slug === catalogFilter
+  );
+
   return (
     <div className="space-y-6">
-      {/* One-Click Front Page Hero Pull Card */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#0F172A] via-slate-900 to-[#0F172A] p-6 text-white shadow-lg sm:p-8">
+      {/* Fresh-Every-Click & 30-Minute Auto-Pull Control Hero */}
+      <div className="glass-dark rounded-[30px] p-6 text-white sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F97316]/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
-              <CloudDownload className="h-3.5 w-3.5" /> Live Internet Data Engine
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F97316]/25 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
+                <RefreshCw className="h-3.5 w-3.5" /> Fresh Every Pull
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                <Clock className="h-3.5 w-3.5" /> Auto-Pull: Every{" "}
+                {statusInfo?.auto_pull_interval_minutes || 30} Mins
+              </span>
+            </div>
+
             <h2 className="mt-3 font-display text-2xl font-black sm:text-3xl">
-              Pull Real Data &amp; Create Front-Page Top 10 Lists
+              Pull Brand-New Top 10 Articles Every Time
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Fetch live verifiable data from the World Bank Open Data API, GitHub
-              API, Spaceflight News API, Premium Times Nigeria, TechCabal, BBC
-              News/Sport, Wikipedia, or any RSS feed — automatically structured
-              into 10-to-1 ranked articles with citations.
+              Every click automatically skips previously published lists and pulls
+              brand-new Top 10 rankings across{" "}
+              <strong>{statusInfo?.total_catalog_sources || 59} live sources</strong>{" "}
+              (World Bank API, GitHub API, Wikipedia Trending &amp; Discovery,
+              Spaceflight News, Hacker News, Premium Times Nigeria, TechCabal, and
+              BBC Feeds).
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-5 text-xs">
-              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold">
+
+            {/* Quick Controls */}
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
+              <select
+                value={batchCount}
+                onChange={(e) => setBatchCount(Number(e.target.value))}
+                className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white"
+              >
+                <option value={1} className="text-slate-900">Pull 1 New Article</option>
+                <option value={3} className="text-slate-900">Pull 3 New Articles</option>
+                <option value={5} className="text-slate-900">Pull 5 New Articles</option>
+              </select>
+
+              <select
+                value={filterCategory}
+                onChange={(e) => setFilterCategory(e.target.value)}
+                className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white"
+              >
+                <option value="" className="text-slate-900">All Categories (Mixed)</option>
+                {categories.map((c) => (
+                  <option key={c.slug} value={c.slug} className="text-slate-900">
+                    Only {c.name}
+                  </option>
+                ))}
+              </select>
+
+              <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold">
                 <input
                   type="checkbox"
                   checked={publishImmediately}
                   onChange={(e) => setPublishImmediately(e.target.checked)}
                   className="h-4 w-4 rounded accent-[#F97316]"
                 />
-                Publish directly to Front Page
+                Publish to Front Page
               </label>
-              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold">
                 <input
                   type="checkbox"
                   checked={setFeatured}
                   onChange={(e) => setSetFeatured(e.target.checked)}
                   className="h-4 w-4 rounded accent-[#F97316]"
                 />
-                Set top result as Homepage Hero
+                Feature #1 in Hero
               </label>
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
+          <div className="flex shrink-0 flex-col gap-2.5">
             <button
               type="button"
               disabled={Boolean(pullingKey)}
               onClick={() =>
-                runPull({ source_keys: ["front_page_pack"] }, "front_page_pack")
+                runPull(
+                  {
+                    source_keys: ["fresh"],
+                    count: batchCount,
+                    filter_category: filterCategory,
+                  },
+                  "fresh"
+                )
               }
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F97316] px-6 py-3.5 text-sm font-black text-white shadow-lg transition hover:bg-[#EA580C] disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F97316] px-6 py-4 text-sm font-black text-white shadow-[0_12px_30px_-6px_rgba(249,115,22,0.65)] transition hover:bg-[#EA580C] disabled:opacity-60"
             >
-              {pullingKey === "front_page_pack" ? (
+              {pullingKey === "fresh" ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Pulling 6 Live Top 10s...
+                  <Loader2 className="h-4 w-4 animate-spin" /> Pulling {batchCount} New Top 10s...
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-4 w-4" /> Pull Front-Page Pack (6 Live Top 10s)
+                  <Sparkles className="h-4 w-4" /> Pull {batchCount} Brand-New Top 10s
                 </>
               )}
             </button>
-            <button
-              type="button"
-              disabled={Boolean(pullingKey)}
-              onClick={() => runPull({ source_keys: ["all"] }, "all")}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white/10 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-white/20 disabled:opacity-60"
-            >
-              {pullingKey === "all" ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Pulling All Sources...
-                </>
-              ) : (
-                <>Pull All {sources.length || 10} Live Sources</>
-              )}
-            </button>
+            {statusInfo && (
+              <p className="text-center text-[11px] text-slate-300">
+                <strong className="text-[#F97316]">{statusInfo.unseen_fresh_sources}</strong>{" "}
+                unseen topics + live rolling feeds ready
+                {statusInfo.last_pull_at ? ` • Last pull: ${formatDate(statusInfo.last_pull_at)}` : ""}
+              </p>
+            )}
           </div>
         </div>
       </div>
 
       {/* Pull Result Banner */}
       {pulledArticles.length > 0 && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
+        <div className="glass-card rounded-2xl border-emerald-400/50 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="inline-flex items-center gap-2 text-sm font-bold text-emerald-900 dark:text-emerald-200">
+            <p className="inline-flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-300">
               <CheckCircle2 className="h-5 w-5 text-[#16A34A]" />
-              Successfully pulled {pulledArticles.length} live Top 10{" "}
+              Pulled {pulledArticles.length} brand-new Top 10{" "}
               {pulledArticles.length === 1 ? "article" : "articles"}!
             </p>
             <Link
               href="/"
-              className="inline-flex items-center gap-1 rounded-xl bg-[#16A34A] px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+              className="inline-flex items-center gap-1 rounded-full bg-[#16A34A] px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
             >
               View Live Front Page <ExternalLink className="h-3.5 w-3.5" />
             </Link>
@@ -185,10 +255,10 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
               <Link
                 key={art.id}
                 href={`/article/${art.slug}`}
-                className="flex items-center justify-between rounded-xl bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 shadow-sm hover:text-[#F97316] dark:bg-slate-900 dark:text-slate-100"
+                className="flex items-center justify-between rounded-xl bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-slate-900 shadow-sm hover:text-[#F97316] dark:bg-slate-900/80 dark:text-slate-100"
               >
                 <span className="truncate pr-2">{art.title}</span>
-                <span className="shrink-0 rounded bg-orange-100 px-2 py-0.5 text-[10px] font-bold uppercase text-[#F97316]">
+                <span className="shrink-0 rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#F97316]">
                   {art.category?.name}
                 </span>
               </Link>
@@ -207,86 +277,25 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
         </div>
       )}
 
-      {/* Individual Reliable Sources Grid */}
-      <div>
-        <h3 className="mb-3 font-display text-sm font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">
-          Reliable Verified Data Sources ({sources.length})
-        </h3>
-        <div className="grid gap-4 md:grid-cols-2">
-          {sources.map((src) => {
-            const isBusy = pullingKey === src.key;
-            return (
-              <div
-                key={src.key}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-orange-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F97316] dark:bg-orange-950/40">
-                      {src.category_slug}
-                    </span>
-                    <span className="text-[11px] font-semibold text-slate-500">
-                      {src.provider}
-                    </span>
-                  </div>
-                  <h4 className="mt-2 font-display text-base font-bold text-[#0F172A] dark:text-white">
-                    {src.name}
-                  </h4>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                    {src.description}
-                  </p>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
-                  <a
-                    href={src.source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#F97316]"
-                  >
-                    Source <ExternalLink className="h-3 w-3" />
-                  </a>
-                  <button
-                    type="button"
-                    disabled={Boolean(pullingKey)}
-                    onClick={() => runPull({ source_keys: [src.key] }, src.key)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#F97316] disabled:opacity-60"
-                  >
-                    {isBusy ? (
-                      <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Pulling...
-                      </>
-                    ) : (
-                      <>
-                        <CloudDownload className="h-3.5 w-3.5" /> Pull &amp; Create Top 10
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Custom RSS Feed / Live Wikipedia Puller */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-card rounded-[26px] p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-display text-base font-black text-[#0F172A] dark:text-white">
               Custom Live Source Puller
             </h3>
             <p className="text-xs text-slate-500">
-              Scrape any reliable RSS/Atom news feed URL or query Wikipedia live to build a custom Top 10.
+              Scrape any reliable RSS/Atom news feed URL or query Wikipedia live for any custom Top 10.
             </p>
           </div>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setCustomMode("rss")}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold ${
                 customMode === "rss"
                   ? "bg-[#0F172A] text-white dark:bg-[#F97316]"
-                  : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  : "glass-pill text-slate-700 dark:text-slate-200"
               }`}
             >
               <Rss className="h-3.5 w-3.5" /> RSS / Feed URL
@@ -294,10 +303,10 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
             <button
               type="button"
               onClick={() => setCustomMode("wikipedia")}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold ${
                 customMode === "wikipedia"
                   ? "bg-[#0F172A] text-white dark:bg-[#F97316]"
-                  : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  : "glass-pill text-slate-700 dark:text-slate-200"
               }`}
             >
               <Globe className="h-3.5 w-3.5" /> Wikipedia Live Topic
@@ -313,22 +322,22 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
                 value={customRssUrl}
                 onChange={(e) => setCustomRssUrl(e.target.value)}
                 placeholder="https://feeds.bbci.co.uk/news/world/africa/rss.xml"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800/80"
               />
             ) : (
               <input
                 type="text"
                 value={wikiQuery}
                 onChange={(e) => setWikiQuery(e.target.value)}
-                placeholder="e.g., Largest cities in Nigeria, African national parks, Afrobeats artists"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"
+                placeholder="e.g., Richest entrepreneurs in Africa, Tallest buildings in the world"
+                className="w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800/80"
               />
             )}
           </div>
           <select
             value={customCategory}
             onChange={(e) => setCustomCategory(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"
+            className="rounded-xl border border-slate-200 bg-white/80 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800/80"
           >
             {categories.map((c) => (
               <option key={c.slug} value={c.slug}>
@@ -342,7 +351,7 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
               placeholder="Optional custom Top 10 headline..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800/80"
             />
           </div>
           <button
@@ -382,6 +391,111 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
               </>
             )}
           </button>
+        </div>
+      </div>
+
+      {/* Browseable Catalog of All Live Sources */}
+      <div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-sm font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            Live Source Catalog ({visibleSources.length} of {sources.length})
+          </h3>
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => setCatalogFilter("")}
+              className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                !catalogFilter ? "bg-[#F97316] text-white" : "glass-pill text-slate-600 dark:text-slate-300"
+              }`}
+            >
+              All
+            </button>
+            {categories.map((c) => (
+              <button
+                key={c.slug}
+                type="button"
+                onClick={() => setCatalogFilter(c.slug)}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                  catalogFilter === c.slug
+                    ? "bg-[#F97316] text-white"
+                    : "glass-pill text-slate-600 dark:text-slate-300"
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          {visibleSources.map((src) => {
+            const isBusy = pullingKey === src.key;
+            return (
+              <div
+                key={src.key}
+                className="glass-card flex flex-col justify-between rounded-[24px] p-5"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="rounded-full bg-[#F97316]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F97316]">
+                        {src.category_slug}
+                      </span>
+                      {src.rolling_live ? (
+                        <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-600 dark:text-sky-300">
+                          Live Rolling
+                        </span>
+                      ) : !src.already_pulled ? (
+                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                          Fresh
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800">
+                          Pulled
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] font-semibold text-slate-500">
+                      {src.provider}
+                    </span>
+                  </div>
+                  <h4 className="mt-2 font-display text-base font-bold text-[#0F172A] dark:text-white">
+                    {src.name}
+                  </h4>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    {src.description}
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t border-slate-200/60 pt-3 dark:border-white/10">
+                  <a
+                    href={src.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#F97316]"
+                  >
+                    Source <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <button
+                    type="button"
+                    disabled={Boolean(pullingKey)}
+                    onClick={() => runPull({ source_keys: [src.key] }, src.key)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#F97316] disabled:opacity-60"
+                  >
+                    {isBusy ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Pulling...
+                      </>
+                    ) : (
+                      <>
+                        <CloudDownload className="h-3.5 w-3.5" />{" "}
+                        {src.rolling_live ? "Pull New Edition" : "Pull Top 10"}
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

@@ -1,0 +1,30 @@
+name: TENUPS Auto-Pull Fresh Top 10s (Every 30 Minutes)
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Number of brand-new Top 10 articles to pull (1-4)"
+        required: false
+        default: "2"
+
+jobs:
+  pull-live-articles:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger TENUPS Live Ingestion Endpoint
+        env:
+          API_URL: ${{ secrets.TENUPS_API_URL || 'https://tenups-api.vercel.app/api/v1' }}
+          CRON_SECRET: ${{ secrets.TENUPS_CRON_SECRET }}
+          PULL_COUNT: ${{ github.event.inputs.count || '2' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "ERROR: Add TENUPS_CRON_SECRET in GitHub Repo Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          curl --fail-with-body -sS -X POST "${API_URL}/cron/pull-live/?count=${PULL_COUNT}" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "Content-Type: application/json"
+          echo ""
