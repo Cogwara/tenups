@@ -97,6 +97,7 @@ export default async function HomePage() {
   const nigeriaArticles = byCategory("nigeria");
   const entertainmentArticles = byCategory("entertainment");
   const sportsArticles = byCategory("sports");
+  const youtubeArticles = byCategory("youtube");
 
   return (
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-8">
@@ -227,6 +228,22 @@ export default async function HomePage() {
           />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {latest.slice(0, 6).map((article) => (
+              <ArticleCard key={article.id} article={article} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 2B. YOUTUBE TOP 10 SPOTLIGHT */}
+      {youtubeArticles.length > 0 && (
+        <section>
+          <SectionHeading
+            eyebrow="Watch Inline"
+            title="YouTube Top 10s"
+            href="/category/youtube"
+          />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {youtubeArticles.slice(0, 6).map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}
           </div>

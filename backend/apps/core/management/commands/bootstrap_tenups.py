@@ -55,6 +55,7 @@ CATEGORIES_DATA = [
     ("Science", "science", "Space, research, scientific discoveries and inventions.", "atom", "#14B8A6", 8),
     ("History", "history", "Historical events, personalities, civilizations and discoveries.", "landmark", "#B45309", 9),
     ("Lifestyle", "lifestyle", "Travel, food, fashion, health and lifestyle discoveries.", "sparkles", "#8B5CF6", 10),
+    ("YouTube", "youtube", "Top 10 YouTube countdowns, viral videos, African creators, tech, science, and sports highlights playable right inside TENUPS.", "play-circle", "#EF4444", 11),
 ]
 
 ROLES_DATA = [

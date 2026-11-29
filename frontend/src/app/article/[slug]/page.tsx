@@ -23,6 +23,10 @@ import { ArticleCard } from "@/components/editorial/ArticleCard";
 import { ArticleInteractiveClient } from "@/components/editorial/ArticleInteractiveClient";
 import { NewsletterBox } from "@/components/editorial/NewsletterBox";
 import { AdSlot } from "@/components/editorial/AdSlot";
+import {
+  YouTubeEmbedPlayer,
+  extractYouTubeVideoId,
+} from "@/components/editorial/YouTubeEmbedPlayer";
 
 export const dynamic = "force-dynamic";
 
@@ -255,7 +259,12 @@ export default async function ArticlePage({
 
           {/* Countdown 10 -> 1 Ranking Items */}
           <div className="space-y-10">
-            {article.ranking_items.map((item, idx) => (
+            {article.ranking_items.map((item, idx) => {
+              const ytVideoId = extractYouTubeVideoId(item.source, item.supporting_stats);
+              const visibleStats = Object.entries(item.supporting_stats || {}).filter(
+                ([k]) => k !== "youtube_video_id"
+              );
+              return (
               <React.Fragment key={item.id}>
                 <section
                   id={`rank-${item.number}`}
@@ -277,7 +286,13 @@ export default async function ArticlePage({
                     </div>
                   </div>
 
-                  {item.image && (
+                  {ytVideoId ? (
+                    <YouTubeEmbedPlayer
+                      videoId={ytVideoId}
+                      title={item.title}
+                      thumbnail={item.image}
+                    />
+                  ) : item.image ? (
                     <div
                       className={`relative aspect-[16/9] w-full overflow-hidden ${
                         item.image.includes("avatars.githubusercontent.com") ||
@@ -298,7 +313,7 @@ export default async function ArticlePage({
                         }
                       />
                     </div>
-                  )}
+                  ) : null}
 
                   <div className="space-y-5 p-6">
                     <p className="text-base leading-7 text-slate-700 dark:text-slate-300">
@@ -306,10 +321,9 @@ export default async function ArticlePage({
                     </p>
 
                     {/* Supporting Stats */}
-                    {item.supporting_stats &&
-                      Object.keys(item.supporting_stats).length > 0 && (
+                    {visibleStats.length > 0 && (
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                          {Object.entries(item.supporting_stats).map(([k, v]) => (
+                          {visibleStats.map(([k, v]) => (
                             <div
                               key={k}
                               className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70"
@@ -370,7 +384,8 @@ export default async function ArticlePage({
                 </section>
                 {idx === 4 && <AdSlot placement="in_article_mid" />}
               </React.Fragment>
-            ))}
+              );
+            })}
           </div>
 
           {/* Conclusion */}

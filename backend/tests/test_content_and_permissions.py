@@ -18,7 +18,7 @@ def test_public_visitor_can_browse_without_registering(api_client, seeded_db):
 
     cats = api_client.get("/api/v1/categories/")
     assert cats.status_code == 200
-    assert len(cats.data) == 10
+    assert len(cats.data) == 11
 
     # Article detail increments views & returns 10-to-1 ranking items + sources
     slug = "top-10-fastest-growing-tech-startup-hubs-in-africa"

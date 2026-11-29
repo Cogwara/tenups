@@ -51,6 +51,7 @@ CATEGORIES_DATA = [
     ("Science", "science", "Space, research, scientific discoveries and inventions.", "atom", "#14B8A6", 8, "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=80"),
     ("History", "history", "Historical events, personalities, civilizations and discoveries.", "landmark", "#B45309", 9, "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80"),
     ("Lifestyle", "lifestyle", "Travel, food, fashion, health and lifestyle discoveries.", "sparkles", "#8B5CF6", 10, "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80"),
+    ("YouTube", "youtube", "Top 10 YouTube countdowns, viral videos, African creators, tech, science, and sports highlights playable right inside TENUPS.", "play-circle", "#EF4444", 11, "https://images.unsplash.com/photo-1611162616475-46b635cb6868?auto=format&fit=crop&w=1200&q=80"),
 ]
 
 SUBCATEGORIES_MAP = {

@@ -24,6 +24,10 @@ import {
   removeOfflineArticle,
 } from "@/lib/offlineCache";
 import { GlassCard, LiquidBackground } from "@/components/GlassCard";
+import {
+  YouTubeMobilePlayer,
+  extractYouTubeVideoId,
+} from "@/components/YouTubeMobilePlayer";
 import { TENUPS_COLORS } from "@/theme/glass";
 import type { ArticleDetail } from "@/types/tenups";
 
@@ -223,6 +227,7 @@ export default function MobileArticleScreen() {
 
           {/* 10 -> 1 Ranked Countdown */}
           {article.ranking_items.map((item) => {
+            const ytVideoId = extractYouTubeVideoId(item.source, item.supporting_stats);
             const isLogoOrFlag =
               item.image?.includes("flagcdn.com") ||
               item.image?.includes("avatars.githubusercontent.com");
@@ -242,7 +247,13 @@ export default function MobileArticleScreen() {
                   </View>
                 </View>
 
-                {item.image ? (
+                {ytVideoId ? (
+                  <YouTubeMobilePlayer
+                    videoId={ytVideoId}
+                    title={item.title}
+                    thumbnailUrl={item.image}
+                  />
+                ) : item.image ? (
                   <View style={[styles.rankImgWrap, isLogoOrFlag && styles.logoBg]}>
                     <Image
                       source={{ uri: item.image }}

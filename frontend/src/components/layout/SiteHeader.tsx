@@ -28,6 +28,7 @@ const NAV_CATEGORIES = [
   { name: "Science", slug: "science" },
   { name: "History", slug: "history" },
   { name: "Lifestyle", slug: "lifestyle" },
+  { name: "YouTube", slug: "youtube" },
 ];
 
 export function SiteHeader() {

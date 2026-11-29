@@ -13,6 +13,7 @@ const CATEGORIES = [
   "science",
   "history",
   "lifestyle",
+  "youtube",
 ];
 
 export function SiteFooter() {

@@ -151,3 +151,52 @@ def test_hd_image_url_upgrades():
         "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Photo.jpg/320px-Photo.jpg"
     )
     assert "s=640" in _upgrade_image_url("https://avatars.githubusercontent.com/u/12345?v=4")
+
+
+MOCK_YOUTUBE_ATOM = b"""<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+  <title>WatchMojo</title>
+  <entry>
+    <yt:videoId>nhIkNBcYULM</yt:videoId>
+    <title>Top 10 Movie Moments of All Time</title>
+    <published>2026-11-28T14:00:00+00:00</published>
+    <media:group>
+      <media:description>Iconic cinema moments counted down 10 to 1.</media:description>
+      <media:community>
+        <media:statistics views="1250000"/>
+      </media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <yt:videoId>ZvqYNSnsIDY</yt:videoId>
+    <title>Top 10 Tech Breakthroughs</title>
+    <published>2026-11-27T14:00:00+00:00</published>
+    <media:group>
+      <media:description>Latest technology highlights.</media:description>
+      <media:community>
+        <media:statistics views="450000"/>
+      </media:community>
+    </media:group>
+  </entry>
+</feed>
+"""
+
+
+@pytest.mark.django_db
+def test_youtube_channel_pull_creates_playable_top10(seeded_db):
+    admin_client = auth_client(seeded_db["admin"])
+    mock_resp = MagicMock()
+    mock_resp.content = MOCK_YOUTUBE_ATOM
+    with patch("apps.content.ingestion._http_get", return_value=mock_resp):
+        res = admin_client.post(
+            "/api/v1/admin/ingest/pull/",
+            {"source_keys": ["yt_watchmojo"], "publish_immediately": True},
+            format="json",
+        )
+    assert res.status_code == 201
+    art = Article.objects.get(slug=res.data["articles"][0]["slug"])
+    assert art.category.slug == "youtube"
+    top_item = art.ranking_items.get(number=1)
+    assert top_item.supporting_stats["youtube_video_id"] == "nhIkNBcYULM"
+    assert top_item.source == "https://www.youtube.com/watch?v=nhIkNBcYULM"
+

@@ -63,6 +63,7 @@ CATEGORY_DEFAULT_IMAGES = {
     "science": "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1400&q=80",
     "history": "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1400&q=80",
     "lifestyle": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80",
+    "youtube": "https://images.unsplash.com/photo-1611162616475-46b635cb6868?auto=format&fit=crop&w=1400&q=80",
 }
 
 AFRICA_COUNTRIES = "NGA;ZAF;EGY;DZA;ETH;MAR;KEN;AGO;GHA;TZA;CIV;COD;UGA;SEN;CMR;TUN;MUS;SYC;BWA;NAM;RWA;ZMB;GAB;CPV"
@@ -150,6 +151,18 @@ def _build_catalog() -> dict[str, LiveSourceSpec]:
         LiveSourceSpec("wiki_global_museums", "Top 10 Most Visited Art & History Museums Worldwide", "Wikipedia REST API", "lifestyle", "Louvre, British Museum, Met, Prado, National Museum.", "https://en.wikipedia.org/", "wikipedia", {"query": "most visited museums in the world Louvre British Museum", "tags": ["Lifestyle", "Culture", "History"]}),
         LiveSourceSpec("wiki_fintech_africa", "Top 10 Pioneering African Fintech & Telecom Innovators", "Wikipedia REST API", "business", "M-Pesa, Flutterwave, Paystack, Interswitch, MTN MoMo.", "https://en.wikipedia.org/", "wikipedia", {"query": "African fintech companies M-Pesa Paystack Flutterwave Interswitch", "tags": ["Africa", "Nigeria", "Business", "Fintech"]}),
         LiveSourceSpec("wiki_basketball_legends", "Top 10 Basketball Icons Who Changed the Global Game", "Wikipedia REST API", "sports", "Hakeem Olajuwon, Jordan, LeBron, Giannis, Embiid.", "https://en.wikipedia.org/", "wikipedia", {"query": "greatest NBA basketball players Olajuwon Jordan James Antetokounmpo", "tags": ["Sports", "Basketball", "Nigeria"]}),
+
+        # ---- LIVE YOUTUBE TOP 10 CHANNELS (10 Official Verified Playable Feeds!) ----
+        LiveSourceSpec("yt_watchmojo", "Top 10 Trending WatchMojo Countdowns on YouTube", "YouTube Official Feed", "youtube", "Playable Top 10 entertainment, movies, gaming & pop-culture countdowns from WatchMojo.", "https://www.youtube.com/channel/UCaWd5_7JhbQBe4dknZhsHJg", "youtube", {"channel_id": "UCaWd5_7JhbQBe4dknZhsHJg", "channel_name": "WatchMojo", "tags": ["YouTube", "Top 10", "Entertainment", "Video"]}),
+        LiveSourceSpec("yt_channels_nigeria", "Top 10 Trending Nigerian Videos on YouTube (Channels TV)", "YouTube Official Feed", "youtube", "Playable top Nigerian news, business, and current affairs reports from Channels Television.", "https://www.youtube.com/channel/UCEXGDNclvmg6RW0vipJYsTQ", "youtube", {"channel_id": "UCEXGDNclvmg6RW0vipJYsTQ", "channel_name": "Channels Television", "tags": ["YouTube", "Nigeria", "News", "Video"]}),
+        LiveSourceSpec("yt_bbc_africa", "Top 10 Must-Watch Africa Stories on YouTube (BBC Africa)", "YouTube Official Feed", "youtube", "Playable African documentaries, interviews, and reports from BBC News Africa.", "https://www.youtube.com/channel/UC16niRr50-MSBwiO3YDb3RA", "youtube", {"channel_id": "UC16niRr50-MSBwiO3YDb3RA", "channel_name": "BBC News Africa", "tags": ["YouTube", "Africa", "Documentary", "Video"]}),
+        LiveSourceSpec("yt_mkbhd", "Top 10 Tech & Gadget Reviews on YouTube (MKBHD)", "YouTube Official Feed", "youtube", "Playable flagship smartphone, AI, and EV reviews from Marques Brownlee.", "https://www.youtube.com/channel/UCBJycsmduvYEL83R_U4JriQ", "youtube", {"channel_id": "UCBJycsmduvYEL83R_U4JriQ", "channel_name": "Marques Brownlee", "tags": ["YouTube", "Technology", "Reviews", "Video"]}),
+        LiveSourceSpec("yt_fireship", "Top 10 Developer & AI Videos on YouTube (Fireship)", "YouTube Official Feed", "youtube", "Playable fast-paced software engineering and AI deep-dives from Fireship.", "https://www.youtube.com/channel/UCsBjURrPoezykLs9EqgamOA", "youtube", {"channel_id": "UCsBjURrPoezykLs9EqgamOA", "channel_name": "Fireship", "tags": ["YouTube", "Technology", "AI", "Coding"]}),
+        LiveSourceSpec("yt_nasa", "Top 10 Space Exploration Videos on YouTube (NASA)", "YouTube Official Feed", "youtube", "Playable rocket launches, ISS views, and deep-space missions from NASA.", "https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ", "youtube", {"channel_id": "UCLA_DiR1FfKNvjuUpBHmylQ", "channel_name": "NASA", "tags": ["YouTube", "Science", "Space", "Video"]}),
+        LiveSourceSpec("yt_kurzgesagt", "Top 10 Science Explainers on YouTube (Kurzgesagt)", "YouTube Official Feed", "youtube", "Playable animated science, universe, and future-of-humanity explainers.", "https://www.youtube.com/channel/UCsXVk37bltHxD1rDPwtNM8Q", "youtube", {"channel_id": "UCsXVk37bltHxD1rDPwtNM8Q", "channel_name": "Kurzgesagt", "tags": ["YouTube", "Science", "Explainer", "Video"]}),
+        LiveSourceSpec("yt_ted", "Top 10 Inspiring TED Talks on YouTube Right Now", "YouTube Official Feed", "youtube", "Playable global ideas in leadership, science, business, and creativity from TED.", "https://www.youtube.com/channel/UCAuUUnT6oDeKwE6v1NGQxug", "youtube", {"channel_id": "UCAuUUnT6oDeKwE6v1NGQxug", "channel_name": "TED", "tags": ["YouTube", "Ideas", "Business", "Video"]}),
+        LiveSourceSpec("yt_fifa", "Top 10 Football Highlights & Stories on YouTube (FIFA)", "YouTube Official Feed", "youtube", "Playable international football highlights, goals, and features from FIFA.", "https://www.youtube.com/channel/UCpcTrCXblq78GZrTUTLWeBw", "youtube", {"channel_id": "UCpcTrCXblq78GZrTUTLWeBw", "channel_name": "FIFA", "tags": ["YouTube", "Sports", "Football", "Video"]}),
+        LiveSourceSpec("yt_natgeo", "Top 10 Wildlife & Discovery Videos on YouTube (Nat Geo)", "YouTube Official Feed", "youtube", "Playable nature, exploration, and world discovery videos from National Geographic.", "https://www.youtube.com/channel/UCpVm7bg6pXKo1Pr6k5kxG9A", "youtube", {"channel_id": "UCpVm7bg6pXKo1Pr6k5kxG9A", "channel_name": "National Geographic", "tags": ["YouTube", "World", "Discovery", "Video"]}),
     ]
     return {s.key: s for s in specs}
 
@@ -184,7 +197,7 @@ def list_live_sources() -> list[dict[str, Any]]:
                 "source_url": s.source_url,
                 "kind": s.kind,
                 "already_pulled": base_slug in existing_slugs,
-                "rolling_live": s.kind in ("rss", "spaceflight", "hackernews", "wiki_trending"),
+                "rolling_live": s.kind in ("rss", "spaceflight", "hackernews", "wiki_trending", "youtube"),
             }
         )
     return out
@@ -794,6 +807,124 @@ def _fetch_wikipedia_topic(
     }
 
 
+def _fetch_youtube_channel(
+    channel_id: str,
+    channel_name: str,
+    title: str,
+    slug_base: str,
+    tags: list[str],
+    category_slug: str = "youtube",
+) -> dict[str, Any]:
+    feed_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={quote(channel_id.strip())}"
+    resp = _http_get(feed_url)
+    root = ET.fromstring(resp.content)
+
+    ns_atom = "{http://www.w3.org/2005/Atom}"
+    ns_yt = "{http://www.youtube.com/xml/schemas/2015}"
+    ns_media = "{http://search.yahoo.com/mrss/}"
+
+    feed_author = root.findtext(f"{ns_atom}title") or channel_name or "YouTube Channel"
+    entries = root.findall(f"{ns_atom}entry")
+    if not entries:
+        raise RuntimeError(f"YouTube feed returned no videos for channel {channel_id}.")
+
+    parsed = []
+    for entry in entries[:15]:
+        vid = (entry.findtext(f"{ns_yt}videoId") or "").strip()
+        if not vid:
+            continue
+        vtitle = html.unescape((entry.findtext(f"{ns_atom}title") or "").strip())
+        published = (entry.findtext(f"{ns_atom}published") or "")[:10]
+        group = entry.find(f"{ns_media}group")
+        desc = ""
+        views = 0
+        if group is not None:
+            desc = _clean_html(group.findtext(f"{ns_media}description") or "", 400)
+            comm = group.find(f"{ns_media}community")
+            if comm is not None:
+                stats_el = comm.find(f"{ns_media}statistics")
+                if stats_el is not None:
+                    try:
+                        views = int(stats_el.attrib.get("views", "0"))
+                    except ValueError:
+                        views = 0
+        # HD 16:9 thumbnail guaranteed to exist on every YouTube video
+        thumb = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+        parsed.append(
+            {
+                "video_id": vid,
+                "title": vtitle,
+                "published": published,
+                "description": desc or f"Watch this featured video from {feed_author} directly inside TENUPS.",
+                "views": views,
+                "thumb": thumb,
+                "watch_url": f"https://www.youtube.com/watch?v={vid}",
+            }
+        )
+
+    if not parsed:
+        raise RuntimeError(f"No playable video IDs found for channel {channel_id}.")
+
+    # Rank Top 10 by live YouTube view count (highest views = #1!)
+    parsed.sort(key=lambda x: x["views"], reverse=True)
+    top10 = parsed[:10]
+
+    items = []
+    sources = []
+    for idx, v in enumerate(top10, start=1):
+        views_label = f"{v['views']:,} views" if v["views"] > 0 else "Trending on YouTube"
+        items.append(
+            {
+                "number": idx,
+                "title": v["title"][:250],
+                "subtitle": f"{feed_author} • {views_label} • {v['published']}",
+                "description": v["description"],
+                "key_facts": [
+                    f"YouTube Channel: {feed_author}",
+                    f"Live Views: {views_label}",
+                    f"Published: {v['published'] or date.today().isoformat()}",
+                ],
+                "supporting_stats": {
+                    "YouTube Views": views_label,
+                    "Channel": feed_author,
+                    "Published": v["published"] or "Recent",
+                    "youtube_video_id": v["video_id"],
+                },
+                "source_name": f"YouTube ({feed_author})",
+                "source": v["watch_url"],
+                "image": v["thumb"],
+            }
+        )
+        if idx <= 5:
+            sources.append({"title": v["title"][:220], "publisher": f"YouTube / {feed_author}", "url": v["watch_url"]})
+
+    stamp = timezone.now().strftime("%b %d, %Y")
+    slug = _make_unique_slug(slug_base, allow_edition_suffix=True)
+    final_title = (
+        f"{title} ({stamp})"
+        if Article.objects.filter(slug=slugify(slug_base)[:190]).exists()
+        else title
+    )
+
+    return {
+        "title": final_title,
+        "slug": slug,
+        "subtitle": f"Watch all {len(items)} videos right here — ranked by live YouTube views from {feed_author}.",
+        "category_slug": category_slug,
+        "introduction": (
+            f"Stream the Top {len(items)} most-watched recent videos from {feed_author} directly inside TENUPS. "
+            "Tap Play on any entry in the 10-to-1 countdown to watch inline on web or mobile."
+        ),
+        "conclusion": f"Video rankings pulled live from {feed_author}'s official YouTube feed on {date.today().isoformat()}.",
+        "ranking_criteria": f"Top {len(items)} recent uploads from {feed_author} ranked in descending order by live YouTube view count.",
+        "featured_image": top10[0]["thumb"],
+        "featured_image_credit": f"Video & Thumbnails: {feed_author} via YouTube",
+        "tags": tags,
+        "items": items,
+        "sources": sources,
+    }
+
+
 def _fetch_by_source_key(source_key: str) -> dict[str, Any]:
     key = LEGACY_KEY_ALIASES.get(source_key, source_key)
     spec = LIVE_SOURCES.get(key)
@@ -827,6 +958,15 @@ def _fetch_by_source_key(source_key: str) -> dict[str, Any]:
             category_slug=spec.category_slug,
             slug_override=_canonical_base_slug(spec),
             tags=spec.params.get("tags", [spec.category_slug.title()]),
+        )
+    if spec.kind == "youtube":
+        return _fetch_youtube_channel(
+            channel_id=spec.params["channel_id"],
+            channel_name=spec.params["channel_name"],
+            title=spec.name,
+            slug_base=_canonical_base_slug(spec),
+            tags=spec.params.get("tags", ["YouTube", "Top 10", "Video"]),
+            category_slug=spec.category_slug,
         )
     raise ValueError(f"Unsupported source kind: {spec.kind}")
 
@@ -974,7 +1114,7 @@ def select_fresh_source_keys(count: int = 3, category_slug: str = "") -> list[st
 
     # If fewer than `count` unseen static topics remain, fill with rolling live feeds
     if len(picked) < count:
-        rolling = [s for s in candidates if s.kind in ("rss", "spaceflight", "hackernews", "wiki_trending") and s not in picked]
+        rolling = [s for s in candidates if s.kind in ("rss", "spaceflight", "hackernews", "wiki_trending", "youtube") and s not in picked]
         random.shuffle(rolling)
         picked.extend(rolling[: count - len(picked)])
 
@@ -987,6 +1127,7 @@ def pull_live_top10s(
     filter_category: str = "",
     custom_rss_url: str = "",
     wikipedia_query: str = "",
+    youtube_channel_id: str = "",
     custom_title: str = "",
     category_slug: str = "world",
     publish_immediately: bool = True,
@@ -1000,6 +1141,31 @@ def pull_live_top10s(
 
     if user is None:
         user = User.objects.filter(role__slug=Role.SUPER_ADMIN, is_active=True).first()
+
+    if youtube_channel_id:
+        try:
+            cid = youtube_channel_id.strip()
+            # Accept full channel URL or raw UC... ID
+            m = re.search(r"(UC[a-zA-Z0-9_-]{20,})", cid)
+            if m:
+                cid = m.group(1)
+            title = custom_title.strip() or f"Top 10 YouTube Videos ({cid})"
+            payload = _fetch_youtube_channel(
+                channel_id=cid,
+                channel_name=custom_title.strip() or "YouTube Creator",
+                title=title,
+                slug_base=slugify(title)[:190] or f"top-10-youtube-{cid.lower()}",
+                tags=["YouTube", "Top 10", "Video"],
+                category_slug="youtube",
+            )
+            art = _persist_pulled_article(
+                payload, user, publish_immediately=publish_immediately, set_featured=set_featured, request=request, audit_action=audit_action
+            )
+            created_articles.append(art)
+        except Exception as exc:
+            logger.exception("Custom YouTube channel pull failed: %s", exc)
+            errors.append({"source": youtube_channel_id, "error": str(exc)})
+        return {"articles": created_articles, "errors": errors}
 
     if custom_rss_url:
         try:

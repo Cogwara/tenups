@@ -36,6 +36,7 @@ class AdminPullLiveDataView(APIView):
         filter_category = (request.data.get("filter_category") or "").strip()
         custom_rss_url = (request.data.get("custom_rss_url") or "").strip()
         wikipedia_query = (request.data.get("wikipedia_query") or "").strip()
+        youtube_channel_id = (request.data.get("youtube_channel_id") or "").strip()
         custom_title = (request.data.get("custom_title") or "").strip()
         category_slug = (request.data.get("category_slug") or "world").strip()
         publish_immediately = bool(request.data.get("publish_immediately", True))
@@ -50,6 +51,7 @@ class AdminPullLiveDataView(APIView):
             filter_category=filter_category,
             custom_rss_url=custom_rss_url,
             wikipedia_query=wikipedia_query,
+            youtube_channel_id=youtube_channel_id,
             custom_title=custom_title,
             category_slug=category_slug,
             publish_immediately=publish_immediately,

@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Globe,
   Loader2,
+  Play,
   RefreshCw,
   Rss,
   Search,
@@ -57,10 +58,11 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
   const [pulledArticles, setPulledArticles] = useState<ArticleSummary[]>([]);
   const [errors, setErrors] = useState<{ source: string; error: string }[]>([]);
 
-  // Custom RSS / Wikipedia inputs
-  const [customMode, setCustomMode] = useState<"rss" | "wikipedia">("rss");
+  // Custom RSS / Wikipedia / YouTube inputs
+  const [customMode, setCustomMode] = useState<"rss" | "wikipedia" | "youtube">("rss");
   const [customRssUrl, setCustomRssUrl] = useState("");
   const [wikiQuery, setWikiQuery] = useState("");
+  const [youtubeChannelInput, setYoutubeChannelInput] = useState("");
   const [customTitle, setCustomTitle] = useState("");
   const [customCategory, setCustomCategory] = useState("nigeria");
 
@@ -145,8 +147,8 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
             <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
               Every click automatically skips previously published lists and pulls
               brand-new Top 10 rankings across{" "}
-              <strong>{statusInfo?.total_catalog_sources || 59} live sources</strong>{" "}
-              (World Bank API, GitHub API, Wikipedia Trending &amp; Discovery,
+              <strong>{statusInfo?.total_catalog_sources || 69} live sources</strong>{" "}
+              (YouTube Top 10 Channels, World Bank API, GitHub API, Wikipedia Trending &amp; Discovery,
               Spaceflight News, Hacker News, Premium Times Nigeria, TechCabal, and
               BBC Feeds).
             </p>
@@ -277,7 +279,7 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
         </div>
       )}
 
-      {/* Custom RSS Feed / Live Wikipedia Puller */}
+      {/* Custom RSS Feed / Live Wikipedia / YouTube Channel Puller */}
       <div className="glass-card rounded-[26px] p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -285,10 +287,10 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
               Custom Live Source Puller
             </h3>
             <p className="text-xs text-slate-500">
-              Scrape any reliable RSS/Atom news feed URL or query Wikipedia live for any custom Top 10.
+              Scrape any reliable RSS/Atom news feed URL, query Wikipedia live, or pull a playable Top 10 from any YouTube Channel ID.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setCustomMode("rss")}
@@ -311,6 +313,20 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
             >
               <Globe className="h-3.5 w-3.5" /> Wikipedia Live Topic
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCustomMode("youtube");
+                setCustomCategory("youtube");
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold ${
+                customMode === "youtube"
+                  ? "bg-red-600 text-white"
+                  : "glass-pill text-slate-700 dark:text-slate-200"
+              }`}
+            >
+              <Play className="h-3.5 w-3.5 fill-current" /> YouTube Channel
+            </button>
           </div>
         </div>
 
@@ -324,12 +340,20 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
                 placeholder="https://feeds.bbci.co.uk/news/world/africa/rss.xml"
                 className="w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800/80"
               />
-            ) : (
+            ) : customMode === "wikipedia" ? (
               <input
                 type="text"
                 value={wikiQuery}
                 onChange={(e) => setWikiQuery(e.target.value)}
                 placeholder="e.g., Richest entrepreneurs in Africa, Tallest buildings in the world"
+                className="w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800/80"
+              />
+            ) : (
+              <input
+                type="text"
+                value={youtubeChannelInput}
+                onChange={(e) => setYoutubeChannelInput(e.target.value)}
+                placeholder="Channel ID or URL (e.g., UCaWd5_7JhbQBe4dknZhsHJg or youtube.com/channel/UC...)"
                 className="w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800/80"
               />
             )}
@@ -358,30 +382,50 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
             type="button"
             disabled={
               Boolean(pullingKey) ||
-              (customMode === "rss" ? !customRssUrl.trim() : !wikiQuery.trim())
+              (customMode === "rss"
+                ? !customRssUrl.trim()
+                : customMode === "wikipedia"
+                  ? !wikiQuery.trim()
+                  : !youtubeChannelInput.trim())
             }
-            onClick={() =>
-              customMode === "rss"
-                ? runPull(
-                    {
-                      custom_rss_url: customRssUrl.trim(),
-                      custom_title: customTitle.trim(),
-                      category_slug: customCategory,
-                    },
-                    "custom_rss"
-                  )
-                : runPull(
-                    {
-                      wikipedia_query: wikiQuery.trim(),
-                      custom_title: customTitle.trim(),
-                      category_slug: customCategory,
-                    },
-                    "custom_wiki"
-                  )
-            }
+            onClick={() => {
+              if (customMode === "rss") {
+                runPull(
+                  {
+                    custom_rss_url: customRssUrl.trim(),
+                    custom_title: customTitle.trim(),
+                    category_slug: customCategory,
+                  },
+                  "custom_rss"
+                );
+              } else if (customMode === "wikipedia") {
+                runPull(
+                  {
+                    wikipedia_query: wikiQuery.trim(),
+                    custom_title: customTitle.trim(),
+                    category_slug: customCategory,
+                  },
+                  "custom_wiki"
+                );
+              } else {
+                const raw = youtubeChannelInput.trim();
+                const match = raw.match(/\/channel\/(UC[\w-]{20,})/);
+                const channelId = match ? match[1] : raw;
+                runPull(
+                  {
+                    youtube_channel_id: channelId,
+                    custom_title: customTitle.trim(),
+                    category_slug: customCategory || "youtube",
+                  },
+                  "custom_youtube"
+                );
+              }
+            }}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F97316] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#EA580C] disabled:opacity-50"
           >
-            {pullingKey === "custom_rss" || pullingKey === "custom_wiki" ? (
+            {pullingKey === "custom_rss" ||
+            pullingKey === "custom_wiki" ||
+            pullingKey === "custom_youtube" ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Pulling...
               </>
