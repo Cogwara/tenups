@@ -342,88 +342,94 @@ export function SiteHeader() {
             </div>
           </div>
 
-          {/* 3-Column Liquid Glass Mega-Menu Dropdown */}
+          {/* 3-Column Elevated Mega-Menu Dropdown */}
           {megaOpen && (
-            <div className="absolute inset-x-0 top-full z-50 px-4 pt-2">
-              <div className="mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-white/70 bg-white/92 p-6 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.28)] backdrop-blur-2xl dark:border-white/15 dark:bg-[#0B1221]/95">
-                <div className="grid gap-6 md:grid-cols-3">
-                  {CATEGORY_GROUPS.map((group) => (
-                    <div key={group.label}>
-                      <p className="mb-3 px-2 text-[11px] font-black uppercase tracking-[0.16em] text-slate-400">
-                        {group.label}
-                      </p>
-                      <div className="space-y-1">
-                        {group.items.map((cat) => {
-                          const Icon = cat.icon;
-                          const active = pathname === `/category/${cat.slug}`;
-                          return (
-                            <Link
-                              key={cat.slug}
-                              href={`/category/${cat.slug}`}
-                              onClick={() => setMegaOpen(false)}
-                              className={`group flex items-center gap-3 rounded-2xl p-2.5 transition ${
-                                active
-                                  ? "bg-[#F97316]/12 ring-1 ring-[#F97316]/40"
-                                  : "hover:bg-slate-100/80 dark:hover:bg-white/5"
-                              }`}
-                            >
-                              <span
-                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition group-hover:scale-105"
-                                style={{
-                                  backgroundColor: `${cat.color}1A`,
-                                  color: cat.color,
-                                }}
+            <>
+              <div
+                className="fixed inset-0 top-[116px] z-40 bg-slate-950/25 backdrop-blur-[2px]"
+                onClick={() => setMegaOpen(false)}
+              />
+              <div className="absolute inset-x-0 top-full z-50 px-4 pt-2">
+                <div className="mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-slate-200/90 bg-white p-6 shadow-[0_32px_80px_-12px_rgba(15,23,42,0.35)] dark:border-slate-800 dark:bg-[#0B1221]">
+                  <div className="grid gap-6 md:grid-cols-3">
+                    {CATEGORY_GROUPS.map((group) => (
+                      <div key={group.label}>
+                        <p className="mb-3 px-2 text-[11px] font-black uppercase tracking-[0.16em] text-slate-400">
+                          {group.label}
+                        </p>
+                        <div className="space-y-1">
+                          {group.items.map((cat) => {
+                            const Icon = cat.icon;
+                            const active = pathname === `/category/${cat.slug}`;
+                            return (
+                              <Link
+                                key={cat.slug}
+                                href={`/category/${cat.slug}`}
+                                onClick={() => setMegaOpen(false)}
+                                className={`group flex items-center gap-3 rounded-2xl p-2.5 transition ${
+                                  active
+                                    ? "bg-orange-50 ring-1 ring-[#F97316]/40 dark:bg-orange-950/30"
+                                    : "hover:bg-slate-100 dark:hover:bg-slate-800/80"
+                                }`}
                               >
-                                <Icon className="h-4 w-4" />
-                              </span>
-                              <div className="min-w-0 flex-1">
-                                <p className="text-sm font-bold text-[#0F172A] group-hover:text-[#F97316] dark:text-white">
-                                  {cat.name}
-                                </p>
-                                <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                                  {cat.tagline}
-                                </p>
-                              </div>
-                              <ChevronRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#F97316] dark:text-slate-600" />
-                            </Link>
-                          );
-                        })}
+                                <span
+                                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition group-hover:scale-105"
+                                  style={{
+                                    backgroundColor: `${cat.color}1A`,
+                                    color: cat.color,
+                                  }}
+                                >
+                                  <Icon className="h-4 w-4" />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-sm font-bold text-[#0F172A] group-hover:text-[#F97316] dark:text-white">
+                                    {cat.name}
+                                  </p>
+                                  <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                                    {cat.tagline}
+                                  </p>
+                                </div>
+                                <ChevronRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#F97316] dark:text-slate-600" />
+                              </Link>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Mega-Menu Footer Bar */}
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 pt-4 text-xs dark:border-white/10">
-                  <div className="flex items-center gap-4 font-semibold text-slate-600 dark:text-slate-300">
-                    <Link
-                      href="/trending"
-                      onClick={() => setMegaOpen(false)}
-                      className="inline-flex items-center gap-1 text-[#F97316] hover:underline"
-                    >
-                      <Flame className="h-3.5 w-3.5" /> Trending Top 10
-                    </Link>
-                    <Link
-                      href="/authors"
-                      onClick={() => setMegaOpen(false)}
-                      className="hover:text-[#F97316]"
-                    >
-                      Editorial Team
-                    </Link>
-                    <Link
-                      href="/suggest-a-topic"
-                      onClick={() => setMegaOpen(false)}
-                      className="hover:text-[#F97316]"
-                    >
-                      Suggest a Topic
-                    </Link>
+                    ))}
                   </div>
-                  <span className="text-[11px] font-medium text-slate-400">
-                    12 Live Top 10 Verticals • Updated Every 30 Minutes
-                  </span>
+
+                  {/* Mega-Menu Footer Bar */}
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-xs dark:border-slate-800">
+                    <div className="flex items-center gap-4 font-semibold text-slate-600 dark:text-slate-300">
+                      <Link
+                        href="/trending"
+                        onClick={() => setMegaOpen(false)}
+                        className="inline-flex items-center gap-1 text-[#F97316] hover:underline"
+                      >
+                        <Flame className="h-3.5 w-3.5" /> Trending Top 10
+                      </Link>
+                      <Link
+                        href="/authors"
+                        onClick={() => setMegaOpen(false)}
+                        className="hover:text-[#F97316]"
+                      >
+                        Editorial Team
+                      </Link>
+                      <Link
+                        href="/suggest-a-topic"
+                        onClick={() => setMegaOpen(false)}
+                        className="hover:text-[#F97316]"
+                      >
+                        Suggest a Topic
+                      </Link>
+                    </div>
+                    <span className="text-[11px] font-medium text-slate-400">
+                      12 Live Top 10 Verticals • Updated Every 30 Minutes
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </>
           )}
         </nav>
       </header>
@@ -443,7 +449,7 @@ export function SiteHeader() {
           />
 
           {/* Slide-Over Glass Sheet */}
-          <div className="relative z-10 flex h-full w-[86%] max-w-sm flex-col overflow-hidden border-r border-white/50 bg-white/94 shadow-2xl backdrop-blur-2xl dark:border-white/10 dark:bg-[#0B1221]/95">
+          <div className="relative z-10 flex h-full w-[86%] max-w-sm flex-col overflow-hidden border-r border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0B1221]">
             {/* Drawer Header */}
             <div className="flex items-center justify-between border-b border-slate-200/70 px-5 py-4 dark:border-white/10">
               <Link href="/" onClick={() => setMobileOpen(false)}>
