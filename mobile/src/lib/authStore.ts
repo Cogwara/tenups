@@ -13,6 +13,7 @@ interface MobileAuthState {
   refreshToken: string | null;
   hydrated: boolean;
   hydrate: () => Promise<void>;
+  refreshSession: () => Promise<string | null>;
   setSession: (user: UserSession, access: string, refresh: string) => Promise<void>;
   updateUser: (user: UserSession) => Promise<void>;
   signOut: () => Promise<void>;
@@ -33,9 +34,41 @@ export const useAuthStore = create<MobileAuthState>((set, get) => ({
       ]);
       const user = userStr ? (JSON.parse(userStr) as UserSession) : null;
       set({ accessToken: access, refreshToken: refresh, user, hydrated: true });
+      if (refresh) {
+        get().refreshSession().catch(() => {});
+      }
     } catch {
       set({ hydrated: true });
     }
+  },
+
+  refreshSession: async () => {
+    const { refreshToken } = get();
+    if (!refreshToken) return null;
+    try {
+      const res = await apiFetch<{ access: string; refresh?: string }>("/auth/refresh/", {
+        method: "POST",
+        body: JSON.stringify({ refresh: refreshToken }),
+      });
+      if (res.access) {
+        const nextRefresh = res.refresh || refreshToken;
+        await Promise.all([
+          SecureStore.setItemAsync(KEY_ACCESS, res.access),
+          SecureStore.setItemAsync(KEY_REFRESH, nextRefresh),
+        ]);
+        set({ accessToken: res.access, refreshToken: nextRefresh });
+        return res.access;
+      }
+    } catch {
+      // Refresh token expired — keep user able to browse publicly without sending dead access token
+      await Promise.all([
+        SecureStore.deleteItemAsync(KEY_ACCESS),
+        SecureStore.deleteItemAsync(KEY_REFRESH),
+        SecureStore.deleteItemAsync(KEY_USER),
+      ]).catch(() => {});
+      set({ accessToken: null, refreshToken: null, user: null });
+    }
+    return null;
   },
 
   setSession: async (user, access, refresh) => {

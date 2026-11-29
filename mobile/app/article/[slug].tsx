@@ -32,25 +32,48 @@ import { TENUPS_COLORS } from "@/theme/glass";
 import type { ArticleDetail } from "@/types/tenups";
 
 export default function MobileArticleScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const { slug } = useLocalSearchParams<{ slug: string | string[] }>();
+  const articleSlug = Array.isArray(slug) ? slug[0] : slug;
   const router = useRouter();
   const isDark = useColorScheme() === "dark";
-  const { accessToken } = useAuthStore();
+  const { accessToken, refreshSession } = useAuthStore();
 
   const [article, setArticle] = useState<ArticleDetail | null>(null);
   const [offlineMode, setOfflineMode] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(0);
   const [saved, setSaved] = useState(false);
   const [votedId, setVotedId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!slug) return;
+    if (!articleSlug) {
+      setLoading(false);
+      return;
+    }
     let active = true;
+    setLoading(true);
+    setErrorMsg(null);
     (async () => {
       try {
-        const live = await apiFetch<ArticleDetail>(`/articles/${slug}/`, { token: accessToken });
+        let live: ArticleDetail;
+        try {
+          live = await apiFetch<ArticleDetail>(`/articles/${articleSlug}/`, {
+            token: accessToken,
+          });
+        } catch (authErr) {
+          if (accessToken) {
+            // Token may have expired: try refreshing silently and fall back to public fetch
+            const freshToken = await refreshSession().catch(() => null);
+            live = await apiFetch<ArticleDetail>(`/articles/${articleSlug}/`, {
+              token: freshToken,
+            });
+          } else {
+            throw authErr;
+          }
+        }
         if (!active) return;
         setArticle(live);
         setLiked(live.is_liked);
@@ -58,13 +81,15 @@ export default function MobileArticleScreen() {
         setSaved(live.is_saved);
         setVotedId(live.user_voted_item_id);
         setOfflineMode(false);
-      } catch {
-        const cached = await getOfflineArticle(slug);
+      } catch (err) {
+        const cached = await getOfflineArticle(articleSlug);
         if (!active) return;
         if (cached) {
           setArticle(cached);
           setSaved(true);
           setOfflineMode(true);
+        } else {
+          setErrorMsg(err instanceof Error ? err.message : "Could not load article.");
         }
       } finally {
         if (active) setLoading(false);
@@ -73,7 +98,7 @@ export default function MobileArticleScreen() {
     return () => {
       active = false;
     };
-  }, [slug, accessToken]);
+  }, [articleSlug, accessToken, reloadNonce, refreshSession]);
 
   const handleLike = async () => {
     if (!article) return;
@@ -161,12 +186,30 @@ export default function MobileArticleScreen() {
     return (
       <LiquidBackground>
         <SafeAreaView style={styles.center}>
-          <Text style={{ color: isDark ? "#FFF" : TENUPS_COLORS.navy, fontSize: 16, fontWeight: "700" }}>
-            Article unavailable offline.
+          <Text style={{ color: isDark ? "#FFF" : TENUPS_COLORS.navy, fontSize: 17, fontWeight: "800" }}>
+            Unable to load article
           </Text>
-          <Pressable onPress={() => router.back()} style={styles.backBtn}>
-            <Text style={{ color: "#FFF", fontWeight: "800" }}>Go Back</Text>
-          </Pressable>
+          {errorMsg ? (
+            <Text style={{ color: "#94A3B8", fontSize: 13, textAlign: "center", paddingHorizontal: 32 }}>
+              {errorMsg}
+            </Text>
+          ) : null}
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            <Pressable
+              onPress={() => setReloadNonce((n) => n + 1)}
+              style={styles.backBtn}
+            >
+              <Text style={{ color: "#FFF", fontWeight: "800" }}>Try Again</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.back()}
+              style={[styles.backBtn, { backgroundColor: "rgba(148,163,184,0.28)" }]}
+            >
+              <Text style={{ color: isDark ? "#FFF" : TENUPS_COLORS.navy, fontWeight: "800" }}>
+                Go Back
+              </Text>
+            </Pressable>
+          </View>
         </SafeAreaView>
       </LiquidBackground>
     );

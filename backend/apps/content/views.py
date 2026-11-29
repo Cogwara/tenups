@@ -2,9 +2,12 @@ from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404
 from django.utils.dateparse import parse_datetime
 from rest_framework import generics, status
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 
 from apps.accounts.models import Role, User
 from apps.accounts.permissions import CanPublishContent, IsAdminRole, IsEditorialStaff
@@ -76,7 +79,21 @@ class ArticleListView(generics.ListAPIView):
         return qs.distinct()
 
 
+class OptionalJWTAuthentication(JWTAuthentication):
+    """
+    Authenticate valid JWTs on public endpoints (so likes/saved/history work),
+    but treat expired or invalid tokens as anonymous instead of returning 401.
+    """
+
+    def authenticate(self, request):
+        try:
+            return super().authenticate(request)
+        except (AuthenticationFailed, InvalidToken, TokenError):
+            return None
+
+
 class ArticleDetailView(APIView):
+    authentication_classes = [OptionalJWTAuthentication]
     permission_classes = [AllowAny]
 
     def get(self, request, slug):
