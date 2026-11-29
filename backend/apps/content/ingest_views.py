@@ -41,6 +41,7 @@ class AdminPullLiveDataView(APIView):
         category_slug = (request.data.get("category_slug") or "world").strip()
         publish_immediately = bool(request.data.get("publish_immediately", True))
         set_featured = bool(request.data.get("set_featured", True))
+        update_existing = bool(request.data.get("update_existing", False))
 
         if isinstance(source_keys, str):
             source_keys = [source_keys]
@@ -56,6 +57,7 @@ class AdminPullLiveDataView(APIView):
             category_slug=category_slug,
             publish_immediately=publish_immediately,
             set_featured=set_featured,
+            update_existing=update_existing,
             user=request.user,
             request=request,
             audit_action="live_data_pull",
@@ -68,6 +70,8 @@ class AdminPullLiveDataView(APIView):
                 {
                     "detail": errors[0]["error"],
                     "pulled_count": 0,
+                    "created_count": 0,
+                    "updated_count": 0,
                     "articles": [],
                     "errors": errors,
                 },
@@ -77,6 +81,8 @@ class AdminPullLiveDataView(APIView):
         return Response(
             {
                 "pulled_count": len(articles),
+                "created_count": result.get("created_count", len(articles)),
+                "updated_count": result.get("updated_count", 0),
                 "published_to_front_page": bool(publish_immediately and request.user.can_publish()),
                 "status": get_ingestion_status(),
                 "articles": ArticleListSerializer(articles, many=True).data,

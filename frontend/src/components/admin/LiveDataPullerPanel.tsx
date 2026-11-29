@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -14,6 +14,7 @@ import {
   Rss,
   Search,
   Sparkles,
+  Square,
 } from "lucide-react";
 import { apiFetch, formatDate } from "@/lib/api";
 import type { ArticleSummary, Category } from "@/types/tenups";
@@ -57,6 +58,15 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
   const [pullingKey, setPullingKey] = useState<string | null>(null);
   const [pulledArticles, setPulledArticles] = useState<ArticleSummary[]>([]);
   const [errors, setErrors] = useState<{ source: string; error: string }[]>([]);
+  const [bulkProgress, setBulkProgress] = useState<{
+    processed: number;
+    total: number;
+    created: number;
+    updated: number;
+    failed: number;
+    currentLabel: string;
+  } | null>(null);
+  const cancelBulkRef = useRef(false);
 
   // Custom RSS / Wikipedia / YouTube inputs
   const [customMode, setCustomMode] = useState<"rss" | "wikipedia" | "youtube">("rss");
@@ -116,6 +126,110 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
           error: err instanceof Error ? err.message : "Live data pull failed.",
         },
       ]);
+    } finally {
+      setPullingKey(null);
+    }
+  };
+
+  const targetBulkSources = sources.filter(
+    (s) => !filterCategory || s.category_slug === filterCategory
+  );
+
+  const runPullAllAndUpdate = async () => {
+    const queue = targetBulkSources;
+    if (!queue.length || pullingKey) return;
+
+    cancelBulkRef.current = false;
+    setPullingKey("pull_all_update");
+    setPulledArticles([]);
+    setErrors([]);
+
+    const CHUNK_SIZE = 3;
+    const accumulatedArticles: ArticleSummary[] = [];
+    const accumulatedErrors: { source: string; error: string }[] = [];
+    let processed = 0;
+    let created = 0;
+    let updated = 0;
+
+    setBulkProgress({
+      processed: 0,
+      total: queue.length,
+      created: 0,
+      updated: 0,
+      failed: 0,
+      currentLabel: queue
+        .slice(0, CHUNK_SIZE)
+        .map((s) => s.provider)
+        .join(", "),
+    });
+
+    try {
+      for (let i = 0; i < queue.length; i += CHUNK_SIZE) {
+        if (cancelBulkRef.current) break;
+        const chunk = queue.slice(i, i + CHUNK_SIZE);
+        setBulkProgress({
+          processed,
+          total: queue.length,
+          created,
+          updated,
+          failed: accumulatedErrors.length,
+          currentLabel: chunk.map((s) => s.name).join(" • "),
+        });
+
+        try {
+          const res = await apiFetch<{
+            pulled_count: number;
+            created_count?: number;
+            updated_count?: number;
+            status?: IngestionStatus;
+            articles: ArticleSummary[];
+            errors: { source: string; error: string }[];
+          }>("/admin/ingest/pull/", {
+            method: "POST",
+            token,
+            body: JSON.stringify({
+              source_keys: chunk.map((s) => s.key),
+              publish_immediately: publishImmediately,
+              set_featured: i === 0 && setFeatured,
+              update_existing: true,
+            }),
+          });
+
+          if (res.articles?.length) {
+            accumulatedArticles.push(...res.articles);
+            setPulledArticles([...accumulatedArticles]);
+          }
+          created += res.created_count ?? 0;
+          updated += res.updated_count ?? 0;
+          if (res.errors?.length) {
+            accumulatedErrors.push(...res.errors);
+            setErrors([...accumulatedErrors]);
+          }
+          if (res.status) setStatusInfo(res.status);
+        } catch (err) {
+          accumulatedErrors.push({
+            source: chunk.map((s) => s.key).join(", "),
+            error: err instanceof Error ? err.message : "Batch failed",
+          });
+          setErrors([...accumulatedErrors]);
+        }
+
+        processed = Math.min(queue.length, i + chunk.length);
+        setBulkProgress({
+          processed,
+          total: queue.length,
+          created,
+          updated,
+          failed: accumulatedErrors.length,
+          currentLabel:
+            processed >= queue.length ? "Sync complete!" : "Preparing next batch...",
+        });
+      }
+
+      loadSources();
+      if (accumulatedArticles.length) {
+        onPulled(accumulatedArticles);
+      }
     } finally {
       setPullingKey(null);
     }
@@ -213,7 +327,7 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
                   "fresh"
                 )
               }
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F97316] px-6 py-4 text-sm font-black text-white shadow-[0_12px_30px_-6px_rgba(249,115,22,0.65)] transition hover:bg-[#EA580C] disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F97316] px-6 py-3.5 text-sm font-black text-white shadow-[0_12px_30px_-6px_rgba(249,115,22,0.65)] transition hover:bg-[#EA580C] disabled:opacity-60"
             >
               {pullingKey === "fresh" ? (
                 <>
@@ -225,6 +339,41 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
                 </>
               )}
             </button>
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={Boolean(pullingKey) || targetBulkSources.length === 0}
+                onClick={runPullAllAndUpdate}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-emerald-400/40 bg-emerald-500/20 px-5 py-3 text-xs font-black text-emerald-200 transition hover:bg-emerald-500 hover:text-white disabled:opacity-60"
+              >
+                {pullingKey === "pull_all_update" ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Syncing{" "}
+                    {bulkProgress?.processed || 0}/{bulkProgress?.total || targetBulkSources.length}...
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="h-4 w-4" /> Pull All &amp; Update (
+                    {targetBulkSources.length || statusInfo?.total_catalog_sources || 77}
+                    {filterCategory ? ` ${filterCategory.toUpperCase()}` : ""})
+                  </>
+                )}
+              </button>
+
+              {pullingKey === "pull_all_update" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    cancelBulkRef.current = true;
+                  }}
+                  className="inline-flex items-center gap-1 rounded-2xl bg-red-500/25 px-4 py-3 text-xs font-bold text-red-200 hover:bg-red-600 hover:text-white"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" /> Stop
+                </button>
+              )}
+            </div>
+
             {statusInfo && (
               <p className="text-center text-[11px] text-slate-300">
                 <strong className="text-[#F97316]">{statusInfo.unseen_fresh_sources}</strong>{" "}
@@ -234,6 +383,40 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
             )}
           </div>
         </div>
+
+        {/* Live Bulk Pull All & Update Progress Bar */}
+        {bulkProgress && (
+          <div className="mt-5 rounded-2xl border border-white/15 bg-white/10 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+              <span className="text-white">
+                {pullingKey === "pull_all_update"
+                  ? "Pulling & Updating All Sources Live..."
+                  : "Pull All & Update Finished"}
+              </span>
+              <span className="text-emerald-300">
+                {bulkProgress.processed} / {bulkProgress.total} ({Math.round((bulkProgress.processed / Math.max(1, bulkProgress.total)) * 100)}%) •{" "}
+                {bulkProgress.created} new, {bulkProgress.updated} updated
+                {bulkProgress.failed > 0 ? `, ${bulkProgress.failed} skipped` : ""}
+              </span>
+            </div>
+            <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-white/15">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#F97316] to-emerald-400 transition-all duration-300"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    Math.round(
+                      (bulkProgress.processed / Math.max(1, bulkProgress.total)) * 100
+                    )
+                  )}%`,
+                }}
+              />
+            </div>
+            <p className="mt-2 truncate text-[11px] text-slate-300">
+              {bulkProgress.currentLabel}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Pull Result Banner */}

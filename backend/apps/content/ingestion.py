@@ -1126,7 +1126,7 @@ def _persist_pulled_article(
     if set_featured and can_pub:
         Article.objects.filter(is_featured=True).update(is_featured=False)
 
-    article, _ = Article.objects.update_or_create(
+    article, created = Article.objects.update_or_create(
         slug=payload["slug"],
         defaults={
             "title": payload["title"][:255],
@@ -1205,6 +1205,7 @@ def _persist_pulled_article(
 
     article.reading_time = calculate_reading_time(article)
     article.save(update_fields=["reading_time", "updated_at"])
+    article._was_created = created
     create_revision(article, user, f"Pulled live internet data ({payload['slug']})")
     log_audit(
         user,
@@ -1267,6 +1268,7 @@ def pull_live_top10s(
     category_slug: str = "world",
     publish_immediately: bool = True,
     set_featured: bool = True,
+    update_existing: bool = False,
     user=None,
     request=None,
     audit_action: str = "live_data_pull",
@@ -1351,9 +1353,15 @@ def pull_live_top10s(
         keys = [LEGACY_KEY_ALIASES.get(k, k) for k in source_keys]
 
     featured_assigned = False
+    created_count = 0
+    updated_count = 0
     for key in keys:
         try:
             payload = _fetch_by_source_key(key)
+            if update_existing and key in LIVE_SOURCES:
+                spec = LIVE_SOURCES[key]
+                payload["slug"] = _canonical_base_slug(spec)
+                payload["title"] = spec.name
             should_feature = bool(set_featured and not featured_assigned)
             art = _persist_pulled_article(
                 payload,
@@ -1363,6 +1371,10 @@ def pull_live_top10s(
                 request=request,
                 audit_action=audit_action,
             )
+            if getattr(art, "_was_created", True):
+                created_count += 1
+            else:
+                updated_count += 1
             if should_feature:
                 featured_assigned = True
             created_articles.append(art)
@@ -1370,7 +1382,12 @@ def pull_live_top10s(
             logger.warning("Live pull failed for %s: %s", key, exc)
             errors.append({"source": key, "error": str(exc)})
 
-    return {"articles": created_articles, "errors": errors}
+    return {
+        "articles": created_articles,
+        "created_count": created_count,
+        "updated_count": updated_count,
+        "errors": errors,
+    }
 
 
 def get_ingestion_status() -> dict[str, Any]:
