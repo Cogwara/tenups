@@ -18,6 +18,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="article/[slug]" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="item/[slug]/[number]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="category/[slug]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="login" options={{ presentation: "modal" }} />
         <Stack.Screen name="register" options={{ presentation: "modal" }} />

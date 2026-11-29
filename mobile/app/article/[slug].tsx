@@ -276,7 +276,13 @@ export default function MobileArticleScreen() {
               item.image?.includes("avatars.githubusercontent.com");
             return (
               <GlassCard key={item.id} radius={26} style={{ marginBottom: 16 }}>
-                <View style={styles.rankHeader}>
+                <Pressable
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    router.push(`/item/${article.slug}/${item.number}` as never);
+                  }}
+                  style={styles.rankHeader}
+                >
                   <View style={styles.rankBadge}>
                     <Text style={styles.rankNum}>#{item.number}</Text>
                   </View>
@@ -288,7 +294,8 @@ export default function MobileArticleScreen() {
                       <Text style={{ fontSize: 12, color: "#64748B", marginTop: 2 }}>{item.subtitle}</Text>
                     ) : null}
                   </View>
-                </View>
+                  <Ionicons name="chevron-forward" size={18} color={TENUPS_COLORS.orange} />
+                </Pressable>
 
                 {ytVideoId ? (
                   <YouTubeMobilePlayer
@@ -322,13 +329,17 @@ export default function MobileArticleScreen() {
                   )}
 
                   <View style={styles.rankFooter}>
-                    {item.source ? (
-                      <Pressable onPress={() => Linking.openURL(item.source)}>
-                        <Text style={styles.sourceLink}>
-                          Verify Source ({item.source_name || "Link"}) ↗
-                        </Text>
-                      </Pressable>
-                    ) : <View />}
+                    <Pressable
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        router.push(`/item/${article.slug}/${item.number}` as never);
+                      }}
+                      style={[styles.votePill, { backgroundColor: "rgba(249,115,22,0.16)" }]}
+                    >
+                      <Text style={[styles.votePillText, { color: TENUPS_COLORS.orange }]}>
+                        More Details →
+                      </Text>
+                    </Pressable>
 
                     {article.allow_reader_voting && (
                       <Pressable

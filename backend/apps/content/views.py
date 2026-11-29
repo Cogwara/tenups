@@ -13,11 +13,13 @@ from apps.accounts.models import Role, User
 from apps.accounts.permissions import CanPublishContent, IsAdminRole, IsEditorialStaff
 from apps.accounts.serializers import AuthorPublicSerializer
 from apps.analytics.services import log_audit
+from apps.content.item_enrichment import get_item_enrichment
 from apps.content.models import (
     Article,
     ArticleRevision,
     Category,
     PublishingSchedule,
+    RankingItem,
     ResearchReport,
     Tag,
     TopicIdea,
@@ -29,6 +31,7 @@ from apps.content.serializers import (
     ArticleWriteSerializer,
     CategorySerializer,
     PublishingScheduleSerializer,
+    RankingItemSerializer,
     ReaderTopicSuggestionSerializer,
     ResearchReportSerializer,
     TagSerializer,
@@ -120,6 +123,118 @@ class ArticleDetailView(APIView):
 
         serializer = ArticleDetailSerializer(article, context={"request": request})
         return Response(serializer.data)
+
+
+class RankingItemDetailView(APIView):
+    """
+    Deep-dive detail endpoint for an individual ranked entry (#1..#10) inside a Top 10 article.
+    Returns full item metadata, live background enrichment, parent article context,
+    prev/next rank navigation, reader poll share, and related sources.
+    """
+
+    authentication_classes = [OptionalJWTAuthentication]
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug, number):
+        qs = _published_articles_qs()
+        if request.user.is_authenticated and request.user.has_editorial_access():
+            qs = (
+                Article.objects.select_related("category", "subcategory", "author", "author__profile")
+                .prefetch_related("tags", "ranking_items", "sections", "sources")
+            )
+        article = get_object_or_404(qs, slug=slug)
+        items_asc = list(article.ranking_items.all().order_by("number"))
+        target = next((it for it in items_asc if it.number == number), None)
+        if target is None:
+            return Response(
+                {"detail": f"Rank #{number} was not found in this Top 10 article."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        # Navigation helpers: prev_rank = better/higher rank (e.g. #1 from #2), next_rank = lower rank (#3 from #2)
+        idx = items_asc.index(target)
+        higher_rank = items_asc[idx - 1] if idx > 0 else None
+        lower_rank = items_asc[idx + 1] if idx < len(items_asc) - 1 else None
+        leader = items_asc[0] if items_asc else None
+
+        # Reader vote stats for this article
+        total_votes = 0
+        item_votes = 0
+        user_voted_item_id = None
+        for it in items_asc:
+            cnt = it.reader_votes.count()
+            total_votes += cnt
+            if it.id == target.id:
+                item_votes = cnt
+        if request.user.is_authenticated:
+            existing_vote = article.reader_votes.filter(user=request.user).first()
+            if existing_vote:
+                user_voted_item_id = str(existing_vote.ranking_item_id)
+
+        vote_share = round((item_votes / total_votes) * 100, 1) if total_votes > 0 else 0.0
+
+        # Live on-demand background enrichment (cached)
+        extended_info = get_item_enrichment(target, article)
+
+        # Item-specific sources plus top article sources
+        item_sources = [
+            {
+                "id": str(s.id),
+                "title": s.title,
+                "publisher": s.publisher,
+                "url": s.url,
+                "notes": s.notes,
+            }
+            for s in article.sources.all()
+            if s.ranking_item_id in (None, target.id)
+        ][:6]
+
+        def _compact_rank(it: RankingItem | None):
+            if not it:
+                return None
+            return {
+                "id": str(it.id),
+                "number": it.number,
+                "title": it.title,
+                "subtitle": it.subtitle,
+                "image": it.image,
+            }
+
+        return Response(
+            {
+                "item": RankingItemSerializer(target, context={"request": request}).data,
+                "extended_info": extended_info,
+                "article": {
+                    "id": str(article.id),
+                    "slug": article.slug,
+                    "title": article.title,
+                    "subtitle": article.subtitle,
+                    "published_at": article.published_at,
+                    "ranking_criteria": article.ranking_criteria,
+                    "allow_reader_voting": article.allow_reader_voting,
+                    "total_items": len(items_asc),
+                    "category": CategorySerializer(article.category).data if article.category else None,
+                    "author": AuthorPublicSerializer(article.author).data if article.author else None,
+                },
+                "comparison": {
+                    "rank": target.number,
+                    "total_items": len(items_asc),
+                    "is_top_pick": target.number == 1,
+                    "is_podium": target.number <= 3,
+                    "leader": _compact_rank(leader),
+                    "reader_votes_count": item_votes,
+                    "total_article_votes": total_votes,
+                    "vote_share_percent": vote_share,
+                    "user_voted_item_id": user_voted_item_id,
+                },
+                "navigation": {
+                    "higher_rank": _compact_rank(higher_rank),
+                    "lower_rank": _compact_rank(lower_rank),
+                    "all_ranks": [_compact_rank(it) for it in items_asc],
+                },
+                "sources": item_sources,
+            }
+        )
 
 
 class TrendingArticlesView(generics.ListAPIView):

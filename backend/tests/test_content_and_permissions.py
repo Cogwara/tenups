@@ -30,6 +30,13 @@ def test_public_visitor_can_browse_without_registering(api_client, seeded_db):
     assert len(detail.data["sources"]) >= 1
 
     # Related articles & category filter & search
+    item_detail = api_client.get(f"/api/v1/articles/{slug}/items/1/")
+    assert item_detail.status_code == 200
+    assert item_detail.data["item"]["number"] == 1
+    assert item_detail.data["article"]["slug"] == slug
+    assert len(item_detail.data["navigation"]["all_ranks"]) == 10
+    assert api_client.get(f"/api/v1/articles/{slug}/items/99/").status_code == 404
+
     assert api_client.get(f"/api/v1/articles/related/{slug}/").status_code == 200
     cat_arts = api_client.get("/api/v1/categories/nigeria/articles/")
     assert cat_arts.status_code == 200

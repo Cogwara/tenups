@@ -79,6 +79,65 @@ export interface CommentItem {
   created_at: string;
 }
 
+export interface CompactRankEntry {
+  id: string;
+  number: number;
+  title: string;
+  subtitle: string;
+  image: string;
+}
+
+export interface RankingItemDetailResponse {
+  item: RankingItem;
+  extended_info: {
+    provider: string;
+    headline: string;
+    extended_summary: string;
+    extra_facts: string[];
+    reference_url: string;
+    reference_label: string;
+    secondary_url: string;
+    secondary_label: string;
+    fallback_image?: string;
+    topics: string[];
+  };
+  article: {
+    id: string;
+    slug: string;
+    title: string;
+    subtitle: string;
+    published_at: string | null;
+    ranking_criteria: string;
+    allow_reader_voting: boolean;
+    total_items: number;
+    category: Category | null;
+    author: { full_name: string } | null;
+  };
+  comparison: {
+    rank: number;
+    total_items: number;
+    is_top_pick: boolean;
+    is_podium: boolean;
+    leader: CompactRankEntry | null;
+    reader_votes_count: number;
+    total_article_votes: number;
+    vote_share_percent: number;
+    user_voted_item_id: string | null;
+  };
+  navigation: {
+    higher_rank: CompactRankEntry | null;
+    lower_rank: CompactRankEntry | null;
+    all_ranks: CompactRankEntry[];
+  };
+  sources: {
+    id: string;
+    title: string;
+    publisher: string;
+    url: string;
+    notes: string;
+  }[];
+}
+
 export interface PaginatedResponse<T> {
   count: number;
   results: T[];

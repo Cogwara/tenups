@@ -268,20 +268,31 @@ export default async function ArticlePage({
                   id={`rank-${item.number}`}
                   className="glass-card scroll-mt-28 overflow-hidden rounded-[30px]"
                 >
-                  <div className="flex items-center gap-4 border-b border-white/50 bg-white/40 px-5 py-4 backdrop-blur-md dark:border-white/10 dark:bg-white/5 sm:px-6">
-                    <span className="ranking-badge-shadow flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F97316] font-display text-xl font-black text-white">
-                      #{item.number}
-                    </span>
-                    <div>
-                      <h2 className="font-display text-xl font-black text-[#0F172A] dark:text-white sm:text-2xl">
-                        {item.title}
-                      </h2>
-                      {item.subtitle && (
-                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                          {item.subtitle}
-                        </p>
-                      )}
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/50 bg-white/40 px-5 py-4 backdrop-blur-md dark:border-white/10 dark:bg-white/5 sm:px-6">
+                    <Link
+                      href={`/article/${article.slug}/rank/${item.number}`}
+                      className="group flex min-w-0 flex-1 items-center gap-4"
+                    >
+                      <span className="ranking-badge-shadow flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F97316] font-display text-xl font-black text-white transition group-hover:scale-105">
+                        #{item.number}
+                      </span>
+                      <div className="min-w-0">
+                        <h2 className="font-display text-xl font-black text-[#0F172A] transition group-hover:text-[#F97316] dark:text-white sm:text-2xl">
+                          {item.title}
+                        </h2>
+                        {item.subtitle && (
+                          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                            {item.subtitle}
+                          </p>
+                        )}
+                      </div>
+                    </Link>
+                    <Link
+                      href={`/article/${article.slug}/rank/${item.number}`}
+                      className="glass-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#F97316] transition hover:bg-[#F97316] hover:text-white"
+                    >
+                      Full Details →
+                    </Link>
                   </div>
 
                   {ytVideoId ? (

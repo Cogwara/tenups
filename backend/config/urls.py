@@ -67,6 +67,7 @@ from apps.content.views import (
     GlobalSearchView,
     LatestArticlesView,
     PopularArticlesView,
+    RankingItemDetailView,
     ReaderTopicSuggestView,
     RelatedArticlesView,
     TagListView,
@@ -125,6 +126,7 @@ api_v1_patterns = [
     path("articles/<uuid:article_id>/like/", ArticleLikeView.as_view(), name="article-like"),
     path("articles/<uuid:article_id>/share/", ArticleShareView.as_view(), name="article-share"),
     path("articles/<uuid:article_id>/comments/", ArticleCommentsView.as_view(), name="article-comments"),
+    path("articles/<slug:slug>/items/<int:number>/", RankingItemDetailView.as_view(), name="article-item-detail"),
     path("articles/<slug:slug>/", ArticleDetailView.as_view(), name="article-detail"),
 
     # Categories, Tags, Authors, Search
