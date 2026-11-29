@@ -47,7 +47,7 @@ export default function TabsLayout() {
         options={{
           title: "Discover",
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? "flame" : "flame-outline"} size={22} color={color} />
+            <Ionicons name={focused ? "flame" : "flame-outline"} size={22} color={typeof color === "string" ? color : TENUPS_COLORS.orange} />
           ),
         }}
       />
@@ -56,7 +56,7 @@ export default function TabsLayout() {
         options={{
           title: "Explore",
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? "compass" : "compass-outline"} size={22} color={color} />
+            <Ionicons name={focused ? "compass" : "compass-outline"} size={22} color={typeof color === "string" ? color : TENUPS_COLORS.orange} />
           ),
         }}
       />
@@ -65,7 +65,7 @@ export default function TabsLayout() {
         options={{
           title: "Saved",
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? "bookmark" : "bookmark-outline"} size={22} color={color} />
+            <Ionicons name={focused ? "bookmark" : "bookmark-outline"} size={22} color={typeof color === "string" ? color : TENUPS_COLORS.orange} />
           ),
         }}
       />
@@ -74,7 +74,7 @@ export default function TabsLayout() {
         options={{
           title: "Profile",
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? "person" : "person-outline"} size={22} color={color} />
+            <Ionicons name={focused ? "person" : "person-outline"} size={22} color={typeof color === "string" ? color : TENUPS_COLORS.orange} />
           ),
         }}
       />
