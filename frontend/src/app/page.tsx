@@ -186,7 +186,7 @@ export default async function HomePage() {
         )}
 
         {/* Trending Top 10 Column */}
-        <div className="col-span-12 flex flex-col rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-4">
+        <div className="glass-card col-span-12 flex flex-col rounded-[30px] p-6 lg:col-span-4">
           <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <Flame className="h-5 w-5 text-[#F97316]" />
@@ -244,7 +244,7 @@ export default async function HomePage() {
             <Link
               key={cat.slug}
               href={`/category/${cat.slug}`}
-              className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-[#0F172A] p-5 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800"
+              className="glass-dark group relative overflow-hidden rounded-[26px] p-5 text-white transition duration-300 hover:-translate-y-1 active:scale-[0.98]"
             >
               {cat.cover_image_url && (
                 <img
@@ -407,7 +407,7 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="lg:col-span-4">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="glass-card rounded-[30px] p-6">
             <div className="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
               <TrendingUp className="h-5 w-5 text-[#F97316]" />
               <h2 className="font-display text-lg font-black text-[#0F172A] dark:text-white">

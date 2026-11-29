@@ -259,9 +259,9 @@ export default async function ArticlePage({
               <React.Fragment key={item.id}>
                 <section
                   id={`rank-${item.number}`}
-                  className="scroll-mt-28 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  className="glass-card scroll-mt-28 overflow-hidden rounded-[30px]"
                 >
-                  <div className="flex items-center gap-4 border-b border-slate-100 bg-slate-50/80 px-6 py-4 dark:border-slate-800 dark:bg-slate-950/50">
+                  <div className="flex items-center gap-4 border-b border-white/50 bg-white/40 px-5 py-4 backdrop-blur-md dark:border-white/10 dark:bg-white/5 sm:px-6">
                     <span className="ranking-badge-shadow flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F97316] font-display text-xl font-black text-white">
                       #{item.number}
                     </span>
@@ -435,7 +435,7 @@ export default async function ArticlePage({
           {/* Table of Contents */}
           {article.ranking_items.length > 0 && (
             <div className="sticky top-28 space-y-6">
-              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="glass-card rounded-[28px] p-5">
                 <h3 className="mb-3 flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-[#0F172A] dark:text-white">
                   <ListOrdered className="h-4 w-4 text-[#F97316]" /> Ranking Countdown
                 </h3>

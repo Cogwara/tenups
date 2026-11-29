@@ -1,0 +1,16 @@
+export const TENUPS_COLORS = {
+  navy: "#0F172A",
+  navyDeep: "#060B16",
+  orange: "#F97316",
+  orangeDark: "#EA580C",
+  success: "#16A34A",
+  error: "#DC2626",
+  glassLightBg: "rgba(255, 255, 255, 0.72)",
+  glassDarkBg: "rgba(18, 28, 48, 0.68)",
+  glassBorderLight: "rgba(255, 255, 255, 0.78)",
+  glassBorderDark: "rgba(255, 255, 255, 0.14)",
+  textLight: "#0F172A",
+  textDark: "#F8FAFC",
+  mutedLight: "#64748B",
+  mutedDark: "#94A3B8",
+};

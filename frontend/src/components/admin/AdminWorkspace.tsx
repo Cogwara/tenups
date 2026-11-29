@@ -248,29 +248,33 @@ export function AdminWorkspace() {
 
   return (
     <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-6 lg:flex-row">
-      {/* SaaS Left Sidebar */}
-      <aside className="w-full shrink-0 rounded-3xl border border-slate-200 bg-[#0F172A] p-4 text-slate-300 lg:w-64">
-        <div className="mb-4 border-b border-slate-800 pb-3">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#F97316]">
-            TENUPS SaaS Admin
+      {/* SaaS Left Sidebar (Swipeable Glass Pills on Mobile Web, Vertical Dock on Desktop) */}
+      <aside className="glass-dark w-full shrink-0 rounded-[28px] p-4 text-slate-300 lg:w-64">
+        <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3 lg:block">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#F97316]">
+              TENUPS SaaS Admin
+            </p>
+            <p className="mt-0.5 text-xs font-semibold text-white">{user.full_name}</p>
+          </div>
+          <p className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-slate-200 lg:mt-1 lg:inline-block">
+            {user.role?.name || user.role_slug}
           </p>
-          <p className="mt-0.5 text-xs font-semibold text-white">{user.full_name}</p>
-          <p className="text-[11px] text-slate-400">{user.role?.name || user.role_slug}</p>
         </div>
-        <nav className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
+        <nav className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1 lg:grid lg:grid-cols-1 lg:gap-1 lg:overflow-visible lg:pb-0">
           {NAV_ITEMS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
               type="button"
               onClick={() => setActive(key)}
-              className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+              className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-left text-xs font-semibold transition lg:rounded-xl lg:px-3 ${
                 active === key
-                  ? "bg-[#F97316] text-white shadow"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                  ? "bg-[#F97316] text-white shadow-[0_6px_18px_-4px_rgba(249,115,22,0.6)]"
+                  : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white lg:bg-transparent"
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{label}</span>
+              <Icon className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
+              <span className="whitespace-nowrap lg:truncate">{label}</span>
             </button>
           ))}
         </nav>

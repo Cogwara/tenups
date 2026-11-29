@@ -30,7 +30,7 @@ export function NewsletterBox({ source = "homepage" }: { source?: string }) {
   };
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[#0F172A] px-6 py-10 text-white shadow-xl sm:px-12">
+    <section className="glass-dark relative overflow-hidden rounded-[32px] px-6 py-10 text-white sm:px-12">
       <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#F97316]/20 blur-3xl" />
       <div className="relative mx-auto grid max-w-5xl items-center gap-8 lg:grid-cols-2">
         <div>

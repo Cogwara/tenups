@@ -1,0 +1,66 @@
+{
+  "expo": {
+    "name": "TENUPS",
+    "slug": "tenups",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "tenups",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#0F172A",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tenups.app",
+      "associatedDomains": [
+        "applinks:tenups.vercel.app"
+      ],
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.tenups.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F172A"
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "tenups.vercel.app",
+              "pathPrefix": "/article/"
+            },
+            {
+              "scheme": "https",
+              "host": "tenups.vercel.app",
+              "pathPrefix": "/category/"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#F97316"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiBaseUrl": "https://tenups-api.vercel.app/api/v1"
+    }
+  }
+}

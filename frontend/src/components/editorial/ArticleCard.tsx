@@ -19,10 +19,10 @@ export function ArticleCard({
     return (
       <Link
         href={`/article/${article.slug}`}
-        className="group flex items-start gap-3 rounded-xl p-2 transition hover:bg-slate-100/80 dark:hover:bg-slate-800/60"
+        className="group flex items-start gap-3 rounded-2xl p-2 transition hover:bg-white/60 dark:hover:bg-white/5"
       >
         {rankBadge !== undefined && (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F172A] font-display text-sm font-black text-[#F97316] dark:bg-slate-800">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0F172A]/90 font-display text-sm font-black text-[#F97316] shadow-sm backdrop-blur dark:bg-white/10">
             {rankBadge}
           </span>
         )}
@@ -48,9 +48,9 @@ export function ArticleCard({
     return (
       <Link
         href={`/article/${article.slug}`}
-        className="group grid grid-cols-12 gap-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm transition hover:border-orange-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+        className="glass-card group grid grid-cols-12 gap-3.5 overflow-hidden rounded-[26px] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-[#F97316]/50 active:scale-[0.99]"
       >
-        <div className="relative col-span-4 aspect-[4/3] overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
+        <div className="relative col-span-4 aspect-[4/3] overflow-hidden rounded-2xl bg-slate-200/70 dark:bg-slate-800">
           {article.thumbnail && (
             <img
               src={article.thumbnail}
@@ -62,24 +62,24 @@ export function ArticleCard({
         </div>
         <div className="col-span-8 flex flex-col justify-between py-0.5">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded bg-orange-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F97316] dark:bg-orange-950/40">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="rounded-full bg-[#F97316]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F97316]">
                 {article.category?.name}
               </span>
               {article.is_trending && (
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase text-red-600">
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase text-red-500">
                   <Flame className="h-3 w-3" /> Trending
                 </span>
               )}
             </div>
-            <h3 className="mt-1.5 line-clamp-2 font-display text-base font-bold leading-snug text-slate-900 group-hover:text-[#F97316] dark:text-white">
+            <h3 className="mt-1.5 line-clamp-2 font-display text-sm font-extrabold leading-snug text-slate-900 group-hover:text-[#F97316] dark:text-white sm:text-base">
               {article.title}
             </h3>
             <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">
               {article.subtitle}
             </p>
           </div>
-          <div className="mt-2 flex items-center gap-3 text-[11px] text-slate-500">
+          <div className="mt-2 flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
             <span>{formatDate(article.published_at)}</span>
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3 w-3" /> {article.reading_time} min
@@ -93,9 +93,9 @@ export function ArticleCard({
   return (
     <Link
       href={`/article/${article.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
+      className="glass-card group flex flex-col overflow-hidden rounded-[28px] transition duration-300 hover:-translate-y-1 hover:border-[#F97316]/50 active:scale-[0.99]"
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-200/70 dark:bg-slate-800">
         {article.thumbnail ? (
           <img
             src={article.thumbnail}
@@ -108,21 +108,22 @@ export function ArticleCard({
             TENUPS
           </div>
         )}
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent" />
         <div className="absolute left-3 top-3 flex items-center gap-1.5">
           <span
-            className="rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow"
-            style={{ backgroundColor: article.category?.color || "#F97316" }}
+            className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md backdrop-blur-md"
+            style={{ backgroundColor: `${article.category?.color || "#F97316"}E6` }}
           >
             {article.category?.name}
           </span>
           {article.is_trending && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#0F172A]/90 px-2 py-1 text-[10px] font-bold uppercase text-[#F97316]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#0F172A]/75 px-2.5 py-1 text-[10px] font-bold uppercase text-[#F97316] backdrop-blur-md">
               <Flame className="h-3 w-3" /> Hot
             </span>
           )}
         </div>
         {article.is_demo_content && (
-          <span className="absolute bottom-2 right-2 rounded bg-black/65 px-2 py-0.5 text-[10px] font-medium text-slate-200">
+          <span className="absolute bottom-2.5 right-2.5 rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-medium text-slate-200 backdrop-blur-md">
             Demo Edition
           </span>
         )}
@@ -143,8 +144,8 @@ export function ArticleCard({
           </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-          <span className="font-medium text-slate-700 dark:text-slate-300">
+        <div className="mt-4 flex items-center justify-between border-t border-slate-200/60 pt-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+          <span className="font-semibold text-slate-700 dark:text-slate-300">
             {article.author?.full_name || "TENUPS Editorial"}
           </span>
           <div className="flex items-center gap-3">

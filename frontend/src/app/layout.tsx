@@ -1,10 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { MobileGlassTabBar } from "@/components/layout/MobileGlassTabBar";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3010";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#EEF2F7" },
+    { media: "(prefers-color-scheme: dark)", color: "#060B16" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -24,6 +35,11 @@ export const metadata: Metadata = {
     "Technology",
     "Business",
   ],
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "TENUPS",
+  },
   openGraph: {
     type: "website",
     siteName: "TENUPS",
@@ -38,6 +54,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/tenups-icon.svg",
+    apple: "/tenups-icon.svg",
   },
 };
 
@@ -50,10 +67,11 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen font-sans">
         <AppProviders>
-          <div className="flex min-h-screen flex-col">
+          <div className="flex min-h-screen flex-col pb-24 lg:pb-0">
             <SiteHeader />
             <main className="flex-1">{children}</main>
             <SiteFooter />
+            <MobileGlassTabBar />
           </div>
         </AppProviders>
       </body>
