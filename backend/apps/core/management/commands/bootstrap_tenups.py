@@ -56,6 +56,7 @@ CATEGORIES_DATA = [
     ("History", "history", "Historical events, personalities, civilizations and discoveries.", "landmark", "#B45309", 9),
     ("Lifestyle", "lifestyle", "Travel, food, fashion, health and lifestyle discoveries.", "sparkles", "#8B5CF6", 10),
     ("YouTube", "youtube", "Top 10 YouTube countdowns, viral videos, African creators, tech, science, and sports highlights playable right inside TENUPS.", "play-circle", "#EF4444", 11),
+    ("Forbes", "forbes", "Forbes Real-Time Billionaires, Africa's richest leaders, global wealth rankings, business powerhouses, and innovation lists.", "award", "#D97706", 12),
 ]
 
 ROLES_DATA = [

@@ -87,7 +87,7 @@ export default function SuggestTopicPage() {
                   onChange={(e) => setCategorySlug(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm dark:border-slate-700 dark:bg-slate-800"
                 >
-                  {["world", "africa", "nigeria", "youtube", "technology", "business", "entertainment", "sports", "science", "history", "lifestyle"].map((c) => (
+                  {["world", "africa", "nigeria", "youtube", "forbes", "technology", "business", "entertainment", "sports", "science", "history", "lifestyle"].map((c) => (
                     <option key={c} value={c}>{c.toUpperCase()}</option>
                   ))}
                 </select>

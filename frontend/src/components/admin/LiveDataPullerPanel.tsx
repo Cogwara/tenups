@@ -147,8 +147,8 @@ export function LiveDataPullerPanel({ token, categories, onPulled }: Props) {
             <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
               Every click automatically skips previously published lists and pulls
               brand-new Top 10 rankings across{" "}
-              <strong>{statusInfo?.total_catalog_sources || 69} live sources</strong>{" "}
-              (YouTube Top 10 Channels, World Bank API, GitHub API, Wikipedia Trending &amp; Discovery,
+              <strong>{statusInfo?.total_catalog_sources || 77} live sources</strong>{" "}
+              (Forbes Real-Time Billionaires, YouTube Top 10 Channels, World Bank API, GitHub API, Wikipedia Trending &amp; Discovery,
               Spaceflight News, Hacker News, Premium Times Nigeria, TechCabal, and
               BBC Feeds).
             </p>

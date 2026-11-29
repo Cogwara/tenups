@@ -107,7 +107,7 @@ function SearchContent() {
               className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200"
             >
               <option value="">All Categories</option>
-              {["world", "africa", "nigeria", "youtube", "technology", "business", "entertainment", "sports", "science", "history", "lifestyle"].map((c) => (
+              {["world", "africa", "nigeria", "youtube", "forbes", "technology", "business", "entertainment", "sports", "science", "history", "lifestyle"].map((c) => (
                 <option key={c} value={c}>{c.toUpperCase()}</option>
               ))}
             </select>

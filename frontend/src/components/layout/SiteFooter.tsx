@@ -14,6 +14,7 @@ const CATEGORIES = [
   "history",
   "lifestyle",
   "youtube",
+  "forbes",
 ];
 
 export function SiteFooter() {

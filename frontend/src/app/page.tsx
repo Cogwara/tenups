@@ -98,6 +98,7 @@ export default async function HomePage() {
   const entertainmentArticles = byCategory("entertainment");
   const sportsArticles = byCategory("sports");
   const youtubeArticles = byCategory("youtube");
+  const forbesArticles = byCategory("forbes");
 
   return (
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-8">
@@ -250,10 +251,26 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* 2C. FORBES WEALTH & BUSINESS RANKINGS */}
+      {forbesArticles.length > 0 && (
+        <section>
+          <SectionHeading
+            eyebrow="Live Wealth & Business"
+            title="Forbes Top 10 Rankings"
+            href="/category/forbes"
+          />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {forbesArticles.slice(0, 6).map((article) => (
+              <ArticleCard key={article.id} article={article} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* 3. EXPLORE CATEGORIES */}
       <section>
         <SectionHeading
-          eyebrow="10 Core Verticals"
+          eyebrow="12 Core Verticals"
           title="Explore Categories"
         />
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">

@@ -64,6 +64,7 @@ CATEGORY_DEFAULT_IMAGES = {
     "history": "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1400&q=80",
     "lifestyle": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80",
     "youtube": "https://images.unsplash.com/photo-1611162616475-46b635cb6868?auto=format&fit=crop&w=1400&q=80",
+    "forbes": "https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=1400&q=80",
 }
 
 AFRICA_COUNTRIES = "NGA;ZAF;EGY;DZA;ETH;MAR;KEN;AGO;GHA;TZA;CIV;COD;UGA;SEN;CMR;TUN;MUS;SYC;BWA;NAM;RWA;ZMB;GAB;CPV"
@@ -163,6 +164,16 @@ def _build_catalog() -> dict[str, LiveSourceSpec]:
         LiveSourceSpec("yt_ted", "Top 10 Inspiring TED Talks on YouTube Right Now", "YouTube Official Feed", "youtube", "Playable global ideas in leadership, science, business, and creativity from TED.", "https://www.youtube.com/channel/UCAuUUnT6oDeKwE6v1NGQxug", "youtube", {"channel_id": "UCAuUUnT6oDeKwE6v1NGQxug", "channel_name": "TED", "tags": ["YouTube", "Ideas", "Business", "Video"]}),
         LiveSourceSpec("yt_fifa", "Top 10 Football Highlights & Stories on YouTube (FIFA)", "YouTube Official Feed", "youtube", "Playable international football highlights, goals, and features from FIFA.", "https://www.youtube.com/channel/UCpcTrCXblq78GZrTUTLWeBw", "youtube", {"channel_id": "UCpcTrCXblq78GZrTUTLWeBw", "channel_name": "FIFA", "tags": ["YouTube", "Sports", "Football", "Video"]}),
         LiveSourceSpec("yt_natgeo", "Top 10 Wildlife & Discovery Videos on YouTube (Nat Geo)", "YouTube Official Feed", "youtube", "Playable nature, exploration, and world discovery videos from National Geographic.", "https://www.youtube.com/channel/UCpVm7bg6pXKo1Pr6k5kxG9A", "youtube", {"channel_id": "UCpVm7bg6pXKo1Pr6k5kxG9A", "channel_name": "National Geographic", "tags": ["YouTube", "World", "Discovery", "Video"]}),
+
+        # ---- FORBES LIVE WEALTH RANKINGS & EDITORIAL FEEDS (8 official live sources) ----
+        LiveSourceSpec("forbes_rtb_global", "Forbes Real-Time Top 10 Richest People in the World", "Forbes Real-Time Billionaires API", "forbes", "Live real-time global billionaire net worth rankings tracked directly from Forbes.", "https://www.forbes.com/real-time-billionaires/", "forbes_list", {"api_url": "https://www.forbes.com/forbesapi/person/rtb/0/position/true.json?limit=20", "list_label": "Forbes Real-Time Billionaires", "tags": ["Forbes", "Billionaires", "Wealth", "World"]}, True),
+        LiveSourceSpec("forbes_africa_billionaires", "Forbes Top 10 Richest Billionaires in Africa", "Forbes Africa Billionaires API", "forbes", "Official Forbes ranking of Africa's wealthiest business leaders including Nigeria, South Africa, and Egypt.", "https://www.forbes.com/africa-billionaires/list/", "forbes_list", {"api_url": "https://www.forbes.com/forbesapi/person/africa-billionaires/2025/position/true.json?limit=25", "list_label": "Forbes Africa's Billionaires", "tags": ["Forbes", "Africa", "Nigeria", "Billionaires"]}, True),
+        LiveSourceSpec("forbes_rtb_tech", "Forbes Top 10 Richest Tech Billionaires in the World", "Forbes Real-Time Billionaires API", "forbes", "Live ranking of the 10 wealthiest technology founders and executives worldwide.", "https://www.forbes.com/real-time-billionaires/", "forbes_list", {"api_url": "https://www.forbes.com/forbesapi/person/rtb/0/position/true.json?limit=80", "industry_filter": "Technology", "list_label": "Forbes Real-Time Tech Billionaires", "tags": ["Forbes", "Technology", "Billionaires", "Wealth"]}),
+        LiveSourceSpec("forbes_rtb_women", "Forbes Top 10 Richest Women in the World", "Forbes Real-Time Billionaires API", "forbes", "Live global ranking of the 10 wealthiest women tracked by Forbes Real-Time Billionaires.", "https://www.forbes.com/real-time-billionaires/", "forbes_list", {"api_url": "https://www.forbes.com/forbesapi/person/rtb/0/position/true.json?limit=160", "gender_filter": "F", "list_label": "Forbes Richest Women", "tags": ["Forbes", "Women", "Billionaires", "Leadership"]}),
+        LiveSourceSpec("forbes_rtb_finance", "Forbes Top 10 Richest Finance & Investment Billionaires", "Forbes Real-Time Billionaires API", "forbes", "Live ranking of the world's top Wall Street, hedge fund, and investment billionaires.", "https://www.forbes.com/real-time-billionaires/", "forbes_list", {"api_url": "https://www.forbes.com/forbesapi/person/rtb/0/position/true.json?limit=120", "industry_filter": "Finance & Investments", "list_label": "Forbes Finance & Investment Billionaires", "tags": ["Forbes", "Finance", "Investing", "Billionaires"]}),
+        LiveSourceSpec("forbes_400", "Forbes 400: Top 10 Richest Americans", "Forbes 400 API", "forbes", "Top 10 wealthiest individuals from the flagship Forbes 400 list.", "https://www.forbes.com/forbes-400/", "forbes_list", {"api_url": "https://www.forbes.com/forbesapi/person/forbes-400/2025/position/true.json?limit=20", "list_label": "The Forbes 400", "tags": ["Forbes", "Forbes 400", "Billionaires", "Business"]}),
+        LiveSourceSpec("forbes_business_news", "Forbes Business: Top 10 Market & Leadership Stories", "Forbes Official RSS", "forbes", "Latest business, markets, and corporate strategy stories live from Forbes.", "https://www.forbes.com/business/", "rss", {"feed_url": "https://www.forbes.com/business/feed/", "publisher": "Forbes Business", "tags": ["Forbes", "Business", "Markets"]}),
+        LiveSourceSpec("forbes_innovation_news", "Forbes Innovation: Top 10 AI & Tech Stories", "Forbes Official RSS", "forbes", "Latest AI, startups, and enterprise technology stories live from Forbes Innovation.", "https://www.forbes.com/innovation/", "rss", {"feed_url": "https://www.forbes.com/innovation/feed/", "publisher": "Forbes Innovation", "tags": ["Forbes", "Innovation", "Technology", "AI"]}),
     ]
     return {s.key: s for s in specs}
 
@@ -197,7 +208,7 @@ def list_live_sources() -> list[dict[str, Any]]:
                 "source_url": s.source_url,
                 "kind": s.kind,
                 "already_pulled": base_slug in existing_slugs,
-                "rolling_live": s.kind in ("rss", "spaceflight", "hackernews", "wiki_trending", "youtube"),
+                "rolling_live": s.kind in ("rss", "spaceflight", "hackernews", "wiki_trending", "youtube", "forbes_list"),
             }
         )
     return out
@@ -925,6 +936,128 @@ def _fetch_youtube_channel(
     }
 
 
+def _format_forbes_worth(worth_millions: float) -> str:
+    if worth_millions >= 1000:
+        return f"${worth_millions / 1000:,.1f}B"
+    return f"${worth_millions:,.0f}M"
+
+
+def _fetch_forbes_list(spec: LiveSourceSpec) -> dict[str, Any]:
+    api_url = spec.params["api_url"]
+    list_label = spec.params.get("list_label", "Forbes Rankings")
+    industry_filter = spec.params.get("industry_filter", "")
+    gender_filter = spec.params.get("gender_filter", "")
+
+    resp = _http_get(api_url)
+    payload = resp.json()
+    raw_list = payload.get("personList", {}).get("personsLists", []) or []
+
+    filtered = []
+    for p in raw_list:
+        if not p.get("personName"):
+            continue
+        if industry_filter:
+            inds = [str(i).lower() for i in (p.get("industries") or [])]
+            if industry_filter.lower() not in inds:
+                continue
+        if gender_filter and (p.get("gender") or "").upper() != gender_filter.upper():
+            continue
+        filtered.append(p)
+
+    top10 = filtered[:10]
+    if not top10:
+        raise RuntimeError(f"Forbes API returned no matching entries for {spec.key}.")
+
+    items = []
+    sources = []
+    for idx, p in enumerate(top10, start=1):
+        name = str(p.get("personName", f"Leader #{idx}")).strip()
+        worth_m = float(p.get("finalWorth") or 0)
+        worth_str = _format_forbes_worth(worth_m) if worth_m > 0 else "Undisclosed"
+        source_biz = str(p.get("source") or "Global Enterprise").strip()
+        country = str(p.get("countryOfCitizenship") or "Global").strip()
+        city = str(p.get("city") or "").strip()
+        location = f"{city}, {country}" if city and city.lower() != country.lower() else country
+        industries = p.get("industries") or []
+        industry = str(industries[0]) if industries else "Business"
+        uri = str(p.get("uri") or "").strip()
+        profile_url = f"https://www.forbes.com/profile/{uri}/" if uri else spec.source_url
+
+        img = str(p.get("squareImage") or "").strip()
+        if img.startswith("//"):
+            img = f"https:{img}"
+        img = _upgrade_image_url(img) or CATEGORY_DEFAULT_IMAGES["forbes"]
+
+        bios = [str(b).strip() for b in (p.get("bios") or []) if b]
+        abouts = [str(a).strip() for a in (p.get("abouts") or []) if a]
+        bio_text = " ".join(bios[:2]) or (abouts[0] if abouts else "")
+        if not bio_text:
+            bio_text = (
+                f"{name} ranks #{idx} on {list_label} with an estimated net worth of {worth_str}, "
+                f"driven primarily by {source_biz} ({industry})."
+            )
+
+        items.append(
+            {
+                "number": idx,
+                "title": name,
+                "subtitle": f"Net Worth: {worth_str} • {source_biz} • {country}",
+                "description": bio_text[:450],
+                "key_facts": [
+                    f"Forbes Net Worth: {worth_str}",
+                    f"Source of Wealth: {source_biz}",
+                    f"Industry & Location: {industry} • {location}",
+                ],
+                "supporting_stats": {
+                    "Net Worth": worth_str,
+                    "Source": source_biz,
+                    "Country": country,
+                    "Industry": industry,
+                },
+                "source_name": list_label,
+                "source": profile_url,
+                "image": img,
+            }
+        )
+        if idx <= 5:
+            sources.append(
+                {
+                    "title": f"{name} — Forbes Profile ({worth_str})",
+                    "publisher": list_label,
+                    "url": profile_url,
+                }
+            )
+
+    stamp = timezone.now().strftime("%b %d, %Y")
+    slug_base = _canonical_base_slug(spec)
+    slug = _make_unique_slug(slug_base, allow_edition_suffix=True)
+    final_title = (
+        f"{spec.name} ({stamp})"
+        if Article.objects.filter(slug=slugify(slug_base)[:190]).exists()
+        else spec.name
+    )
+    leader = top10[0]
+    leader_worth = _format_forbes_worth(float(leader.get("finalWorth") or 0))
+
+    return {
+        "title": final_title,
+        "slug": slug,
+        "subtitle": f"Led by {leader.get('personName')} ({leader_worth}) — pulled live from {list_label}.",
+        "category_slug": spec.category_slug,
+        "introduction": (
+            f"Updated directly from {list_label}, this TENUPS countdown tracks the Top {len(items)} leaders "
+            f"ranked by verified real-time net worth, source of wealth, and global industry impact."
+        ),
+        "conclusion": f"Rankings and valuations pulled live from {list_label} on {date.today().isoformat()}.",
+        "ranking_criteria": f"Ranked #1 to #{len(items)} by live net worth published on {list_label}.",
+        "featured_image": items[0]["image"] or CATEGORY_DEFAULT_IMAGES["forbes"],
+        "featured_image_credit": f"Data & Portraits: {list_label}",
+        "tags": spec.params.get("tags", ["Forbes", "Billionaires", "Wealth"]),
+        "items": items,
+        "sources": sources,
+    }
+
+
 def _fetch_by_source_key(source_key: str) -> dict[str, Any]:
     key = LEGACY_KEY_ALIASES.get(source_key, source_key)
     spec = LIVE_SOURCES.get(key)
@@ -968,6 +1101,8 @@ def _fetch_by_source_key(source_key: str) -> dict[str, Any]:
             tags=spec.params.get("tags", ["YouTube", "Top 10", "Video"]),
             category_slug=spec.category_slug,
         )
+    if spec.kind == "forbes_list":
+        return _fetch_forbes_list(spec)
     raise ValueError(f"Unsupported source kind: {spec.kind}")
 
 
@@ -1114,7 +1249,7 @@ def select_fresh_source_keys(count: int = 3, category_slug: str = "") -> list[st
 
     # If fewer than `count` unseen static topics remain, fill with rolling live feeds
     if len(picked) < count:
-        rolling = [s for s in candidates if s.kind in ("rss", "spaceflight", "hackernews", "wiki_trending", "youtube") and s not in picked]
+        rolling = [s for s in candidates if s.kind in ("rss", "spaceflight", "hackernews", "wiki_trending", "youtube", "forbes_list") and s not in picked]
         random.shuffle(rolling)
         picked.extend(rolling[: count - len(picked)])
 
