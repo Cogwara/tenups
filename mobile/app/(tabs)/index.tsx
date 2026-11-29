@@ -11,11 +11,16 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { apiFetch } from "@/lib/api";
 import { ArticleGlassCard } from "@/components/ArticleGlassCard";
+import { CategoryDrawerModal } from "@/components/CategoryDrawerModal";
 import { GlassCard, LiquidBackground } from "@/components/GlassCard";
 import { TENUPS_COLORS } from "@/theme/glass";
 import type { ArticleSummary, Category, PaginatedResponse } from "@/types/tenups";
+
+const FEATURED_SLUGS = ["forbes", "youtube", "nigeria", "africa", "world"];
 
 export default function DiscoverScreen() {
   const router = useRouter();
@@ -23,6 +28,7 @@ export default function DiscoverScreen() {
   const [featured, setFeatured] = useState<ArticleSummary[]>([]);
   const [latest, setLatest] = useState<ArticleSummary[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -51,6 +57,16 @@ export default function DiscoverScreen() {
   const hero = featured[0] || latest[0];
   const rest = latest.filter((a) => !hero || a.id !== hero.id);
 
+  // Clean curated quick pills (the full 12-category organized menu lives in the Hamburger Drawer!)
+  const quickCategories = FEATURED_SLUGS.map((slug) =>
+    categories.find((c) => c.slug === slug)
+  ).filter((c): c is Category => Boolean(c));
+
+  const openMenu = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setDrawerOpen(true);
+  };
+
   return (
     <LiquidBackground>
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
@@ -67,25 +83,88 @@ export default function DiscoverScreen() {
             />
           }
         >
-          {/* Wordmark Header */}
+          {/* Liquid Glass Top Bar with Hamburger Menu Button */}
           <View style={styles.header}>
-            <View>
-              <Text style={[styles.wordmark, { color: isDark ? "#FFF" : TENUPS_COLORS.navy }]}>
-                TEN<Text style={{ color: TENUPS_COLORS.orange }}>UPS</Text>
-              </Text>
-              <Text style={[styles.tagline, { color: isDark ? "#94A3B8" : "#64748B" }]}>
-                THE WORLD, RANKED.
-              </Text>
+            <View style={styles.headerLeft}>
+              <Pressable
+                onPress={openMenu}
+                accessibilityLabel="Open categories menu"
+                style={({ pressed }) => [
+                  styles.iconCircle,
+                  {
+                    backgroundColor: isDark
+                      ? "rgba(30,41,59,0.75)"
+                      : "rgba(255,255,255,0.85)",
+                    borderColor: isDark
+                      ? "rgba(255,255,255,0.16)"
+                      : "rgba(255,255,255,0.95)",
+                  },
+                  pressed && { transform: [{ scale: 0.94 }] },
+                ]}
+              >
+                <Ionicons
+                  name="menu"
+                  size={22}
+                  color={isDark ? "#FFFFFF" : TENUPS_COLORS.navy}
+                />
+              </Pressable>
+              <View>
+                <Text style={[styles.wordmark, { color: isDark ? "#FFF" : TENUPS_COLORS.navy }]}>
+                  TEN<Text style={{ color: TENUPS_COLORS.orange }}>UPS</Text>
+                </Text>
+                <Text style={[styles.tagline, { color: isDark ? "#94A3B8" : "#64748B" }]}>
+                  THE WORLD, RANKED.
+                </Text>
+              </View>
             </View>
+
+            <Pressable
+              onPress={() => router.push("/(tabs)/explore")}
+              accessibilityLabel="Search rankings"
+              style={({ pressed }) => [
+                styles.iconCircle,
+                {
+                  backgroundColor: isDark
+                    ? "rgba(30,41,59,0.75)"
+                    : "rgba(255,255,255,0.85)",
+                  borderColor: isDark
+                    ? "rgba(255,255,255,0.16)"
+                    : "rgba(255,255,255,0.95)",
+                },
+                pressed && { transform: [{ scale: 0.94 }] },
+              ]}
+            >
+              <Ionicons
+                name="search"
+                size={19}
+                color={isDark ? "#FFFFFF" : TENUPS_COLORS.navy}
+              />
+            </Pressable>
           </View>
 
-          {/* Horizontal Liquid Glass Category Pills */}
+          {/* Compact Curated Shortcuts + All Categories Trigger */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.catScroll}
           >
-            {categories.map((cat) => (
+            <Pressable
+              onPress={openMenu}
+              style={[
+                styles.catChip,
+                {
+                  backgroundColor: TENUPS_COLORS.orange,
+                  borderColor: TENUPS_COLORS.orange,
+                },
+              ]}
+            >
+              <Ionicons name="grid-outline" size={13} color="#FFFFFF" />
+              <Text style={[styles.catChipText, { color: "#FFFFFF" }]}>
+                All ({categories.length || 12})
+              </Text>
+            </Pressable>
+
+            {quickCategories.map((cat) => (
               <Pressable
                 key={cat.slug}
                 onPress={() => router.push(`/category/${cat.slug}`)}
@@ -142,6 +221,13 @@ export default function DiscoverScreen() {
           )}
         </ScrollView>
       </SafeAreaView>
+
+      {/* Slide-In Liquid Glass Hamburger Category Drawer */}
+      <CategoryDrawerModal
+        visible={drawerOpen}
+        categories={categories}
+        onClose={() => setDrawerOpen(false)}
+      />
     </LiquidBackground>
   );
 }
@@ -154,8 +240,21 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: 12,
   },
-  wordmark: { fontSize: 28, fontWeight: "900", letterSpacing: -0.8 },
-  tagline: { fontSize: 10, fontWeight: "800", letterSpacing: 2.2, marginTop: -2 },
+  headerLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  iconCircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  wordmark: { fontSize: 26, fontWeight: "900", letterSpacing: -0.8 },
+  tagline: { fontSize: 9, fontWeight: "800", letterSpacing: 2.1, marginTop: -2 },
   catScroll: { gap: 8, paddingBottom: 16 },
   catChip: {
     flexDirection: "row",
