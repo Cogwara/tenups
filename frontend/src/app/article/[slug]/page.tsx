@@ -23,10 +23,8 @@ import { ArticleCard } from "@/components/editorial/ArticleCard";
 import { ArticleInteractiveClient } from "@/components/editorial/ArticleInteractiveClient";
 import { NewsletterBox } from "@/components/editorial/NewsletterBox";
 import { AdSlot } from "@/components/editorial/AdSlot";
-import {
-  YouTubeEmbedPlayer,
-  extractYouTubeVideoId,
-} from "@/components/editorial/YouTubeEmbedPlayer";
+import { YouTubeEmbedPlayer } from "@/components/editorial/YouTubeEmbedPlayer";
+import { extractYouTubeVideoId } from "@/lib/youtube";
 
 export const dynamic = "force-dynamic";
 
